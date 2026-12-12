@@ -2,6 +2,10 @@
 
 红队 · 漏洞挖掘 · LLM 自动化渗透
 
+自我探索，无限进步 · Self-exploring. Boundless. Infinite progress.
+
+Research on AI-enhanced red team attack and defense.
+
 个人博客：<https://key10000.github.io>
 
 ![key10000](images/og.png)

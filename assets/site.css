@@ -244,6 +244,12 @@ hr{border:0;border-top:1px solid var(--line)}
 .link-list a:hover{color:var(--accent)}
 .about-page{max-width:760px;margin-top:clamp(28px,4vh,44px)}
 .about-page h2{margin-top:2.2em}
+.manifesto{margin:clamp(36px,5vh,56px) 0 0;padding:2px 0 2px 26px;border-left:2px solid var(--accent);display:flex;flex-direction:column;gap:6px;max-width:900px}
+.manifesto p{margin:0}
+.manifesto .mf-zh{font-size:clamp(24px,3.2vw,34px);font-weight:900;letter-spacing:-.02em;line-height:1.25}
+.manifesto .mf-en{font:13px/1.5 var(--mono);color:var(--muted);letter-spacing:.02em}
+.manifesto .mf-research{margin-top:14px;font-size:clamp(17px,2vw,21px);font-weight:600;line-height:1.5;max-width:38em}
+@media (max-width:820px){.manifesto{padding-left:18px}}
 .notfound .more{margin-top:10px}
 
 /* right-side section spy (home only) */

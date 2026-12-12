@@ -194,11 +194,11 @@ function homePage() {
       <span class="zh-only">红队 · 漏洞挖掘<br>LLM 自动化渗透</span>
       <span class="en-only">Red teaming · Vulnerability research<br>LLM-driven offense</span>
     </h1>
-    <p class="cite"><span class="zh-only">key10000 — 工作笔记</span><span class="en-only">key10000 — working notes</span></p>
+    <p class="cite"><span class="zh-only">自我探索，无限进步</span><span class="en-only">Self-exploring. Boundless. Infinite progress.</span></p>
   </div>
   <p class="lede">
-    <span class="zh-only">记录红队、漏洞挖掘与 LLM 自动化渗透的实践。常用 Go、Java、Python、C#。</span>
-    <span class="en-only">Notes on red teaming, vulnerability research, and LLM-driven offense. Mostly Go, Java, Python, and C#.</span>
+    <span class="zh-only">研究 AI 增强的红队攻防。记录红队、漏洞挖掘与 LLM 自动化渗透的实践。常用 Go、Java、Python、C#。</span>
+    <span class="en-only">Research on AI-enhanced red team attack and defense. Notes on red teaming, vulnerability research, and LLM-driven offense. Mostly Go, Java, Python, and C#.</span>
   </p>
   <div class="focus">
     <div class="focus-item">
@@ -298,6 +298,12 @@ function aboutPage() {
     <span class="en-only">Red teaming, vulnerability research, and LLM-driven offense.</span>
   </p>
 </section>
+
+<blockquote class="manifesto">
+  <p class="mf-zh">自我探索，无限进步</p>
+  <p class="mf-en">Self-exploring. Boundless. Infinite progress.</p>
+  <p class="mf-research">Research on AI-enhanced red team attack and defense.</p>
+</blockquote>
 
 <div class="prose about-page">
   <p class="zh-only">这是 key10000。工作集中在红队与漏洞挖掘，也做自动化渗透测试智能体的开发，因此开始接触并微调 LLM。</p>

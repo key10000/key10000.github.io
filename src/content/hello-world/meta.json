@@ -1,0 +1,13 @@
+{
+  "id": "hello-world",
+  "url": "/2025/12/06/hello-world/",
+  "date": "2025-12-06T14:21:42.812Z",
+  "title": {
+    "zh": "你好 👋",
+    "en": "Hello 👋"
+  },
+  "summary": {
+    "zh": "博客的第一篇文章。",
+    "en": "The very first post on this blog."
+  }
+}

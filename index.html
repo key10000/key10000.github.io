@@ -1,218 +1,146 @@
-<!DOCTYPE html>
-<html lang=en>
+<!doctype html>
+<html lang="zh-CN">
 <head>
-    <!-- so meta -->
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="HandheldFriendly" content="True">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-    <meta name="description" content="红队 漏洞挖掘 llm自动化渗透 go java python C#">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>key10000 — 红队 · 漏洞挖掘 · LLM 自动化渗透</title>
+<meta name="description" content="红队 · 漏洞挖掘 · LLM 自动化渗透">
+<link rel="canonical" href="https://key10000.github.io/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="key10000">
-<meta property="og:url" content="http://key10000.github.io/index.html">
+<meta property="og:title" content="key10000 — 红队 · 漏洞挖掘 · LLM 自动化渗透">
+<meta property="og:description" content="红队 · 漏洞挖掘 · LLM 自动化渗透">
+<meta property="og:url" content="https://key10000.github.io/">
 <meta property="og:site_name" content="key10000">
-<meta property="og:description" content="红队 漏洞挖掘 llm自动化渗透 go java python C#">
-<meta property="og:locale" content="en_US">
-<meta property="article:author" content="key10000">
-<meta property="article:tag" content="pentest,llm agent">
-<meta name="twitter:card" content="summary">
-    
-    
-        
-          
-              <link rel="shortcut icon" href="/images/favicon.ico">
-          
-        
-        
-          
-            <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
-          
-        
-        
-          
-            <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
-          
-        
-    
-    <!-- title -->
-    <title>key10000</title>
-    <!-- styles -->
-    
-<link rel="stylesheet" href="/css/style.css">
-
-    <!-- rss -->
-    
-    
-<meta name="generator" content="Hexo 8.1.1"></head>
-
-<body>
-    
-    <div class="content index width mx-auto px2 my4">
-        
-          <header id="header">
-  <a href="/">
-  
-    
-      <div id="logo" style="background-image: url(/images/logo.png);"></div>
-    
-  
-    <div id="title">
-      <h1>key10000</h1>
-    </div>
-  </a>
-  <div id="nav">
-    <ul>
-      <li class="icon">
-        <a href="#"><i class="fa fa-bars fa-2x"></i></a>
-      </li>
-       
-        <li><a href="/">Home</a></li>
-       
-        <li><a href="/about/">About</a></li>
-       
-        <li><a href="/archives/">Archives</a></li>
-      
-    </ul>
-  </div>
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://key10000.github.io/images/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="key10000 — 红队 · 漏洞挖掘 · LLM 自动化渗透">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/images/icon-180.png">
+<link rel="stylesheet" href="/assets/site.css">
+<script>try{var s=localStorage.getItem('lang');var n=(navigator.language||'zh').toLowerCase();var l=s||(n.indexOf('zh')===0?'zh':'en');if(l==='en')document.documentElement.lang='en';}catch(e){}</script>
+</head>
+<body class="page-home" data-title-zh="key10000 — 红队 · 漏洞挖掘 · LLM 自动化渗透" data-title-en="key10000 — Red teaming, vulnerability research, LLM-driven offense">
+<a class="skip" href="#main"><span class="zh-only">跳到主内容</span><span class="en-only">Skip to content</span></a>
+<div class="fx" aria-hidden="true"></div>
+<header class="top wrap">
+  <a class="mark" href="/">key10000</a>
+  <nav aria-label="主导航 / Main">
+    <a href="/archives/"><span class="zh-only">文章</span><span class="en-only">Writing</span></a>
+    <a href="/about/"><span class="zh-only">关于</span><span class="en-only">About</span></a>
+    <a class="ico" href="https://github.com/key10000" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+    <span class="lang" role="group" aria-label="语言 / Language">
+      <button type="button" data-l="zh" aria-pressed="true">中</button><button type="button" data-l="en" aria-pressed="false">EN</button>
+    </span>
+  </nav>
 </header>
+<main id="main" class="wrap">
+<nav class="spy" aria-label="页面位置 / Sections">
+  <a href="#top" aria-label="顶部 / Top"></a>
+  <a href="#writing" aria-label="文章 / Writing"></a>
+  <a href="#about" aria-label="关于 / About"></a>
+</nav>
 
-        
-        <section id="about">
-  
-    <p>红队 漏洞挖掘 llm自动化渗透 go java python C#</p>
-
-  
-  <p style="display: inline">
-    
-      Find me on
-      <ul id="socialinfo">
-        
-          <li><a class="icon" target="_blank" href="/"><i class="fa fa-wechat"></i></a></li>
-        
-      </ul>.
-    
-  </p>
-</section>
-
-<section id="writing">
-  <span class="h1"><a href="/posts">Writing</a></span>
-  <ul class="post-list">
-    
-      
-    
-    
-      <li class="post-item">
-        
-    <div class="meta">
-        <time datetime="2025-12-21T11:13:34.000Z" itemprop="datePublished">2025-12-21</time>
-    </div>
-
-
-        <span>
-    
-        <a class="" href="/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/">kodbox修改密码</a>
-    
-
-
-</span>
-      </li>
-    
-      <li class="post-item">
-        
-    <div class="meta">
-        <time datetime="2025-12-07T10:09:19.419Z" itemprop="datePublished">2025-12-07</time>
-    </div>
-
-
-        <span>
-    
-        <a class="" href="/2025/12/07/mac%E5%BE%AE%E8%B0%83llm/">0基础 Mac 微调llm</a>
-    
-
-
-</span>
-      </li>
-    
-      <li class="post-item">
-        
-    <div class="meta">
-        <time datetime="2025-12-06T14:21:42.812Z" itemprop="datePublished">2025-12-06</time>
-    </div>
-
-
-        <span>
-    
-        <a class="" href="/2025/12/06/hello-world/">你好 👋</a>
-    
-
-
-</span>
-      </li>
-    
-  </ul>
-  
-    
-
-  
-</section>
-
-
-
-    </div>
-    
-    <footer id="footer">
-  <div class="footer-left">
-    Copyright &copy; 2025 key10000
+<section class="hero" id="top">
+  <div class="poem">
+    <h1 class="state">
+      <span class="zh-only">红队 · 漏洞挖掘<br>LLM 自动化渗透</span>
+      <span class="en-only">Red teaming · Vulnerability research<br>LLM-driven offense</span>
+    </h1>
+    <p class="cite"><span class="zh-only">key10000 — 工作笔记</span><span class="en-only">key10000 — working notes</span></p>
   </div>
-  <div class="footer-right">
-    <nav>
-      <ul>
-         
-          <li><a href="/">Home</a></li>
-         
-          <li><a href="/about/">About</a></li>
-         
-          <li><a href="/archives/">Archives</a></li>
-        
-      </ul>
-    </nav>
+  <p class="lede">
+    <span class="zh-only">记录红队、漏洞挖掘与 LLM 自动化渗透的实践。常用 Go、Java、Python、C#。</span>
+    <span class="en-only">Notes on red teaming, vulnerability research, and LLM-driven offense. Mostly Go, Java, Python, and C#.</span>
+  </p>
+  <div class="focus">
+    <div class="focus-item">
+      <b><span class="zh-only">红队</span><span class="en-only">Red team</span></b>
+      <span><span class="zh-only">从攻击者视角审视系统</span><span class="en-only">Seeing systems through an attacker's eyes</span></span>
+    </div>
+    <div class="focus-item">
+      <b><span class="zh-only">漏洞挖掘</span><span class="en-only">Vulnerability research</span></b>
+      <span><span class="zh-only">在代码与配置中寻找薄弱点</span><span class="en-only">Finding weak points in code and configuration</span></span>
+    </div>
+    <div class="focus-item">
+      <b><span class="zh-only">LLM 自动化渗透</span><span class="en-only">LLM-driven offense</span></b>
+      <span><span class="zh-only">编写并打磨渗透测试智能体</span><span class="en-only">Building and refining pentest agents</span></span>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="writing">
+  <div class="sec-h">
+    <h2><span class="zh-only">文章</span><span class="en-only">Writing</span></h2>
+    <p><span class="zh-only">3 篇 · 2025 至今</span><span class="en-only">3 posts · since 2025</span></p>
+  </div>
+  <ul class="post-list">
+<li class="post-item">
+  <a class="post-row" href="/2025/12/21/kodbox修改密码/">
+    <time datetime="2025-12-21T11:13:34.000Z">2025.12.21</time>
+    <span class="pr-title"><span class="zh-only">kodbox 修改密码</span><span class="en-only">Resetting the kodbox Admin Password</span></span>
+    <span class="pr-sum"><span class="zh-only">通过 SQLite 数据库修改 kodbox 管理员密码、新增管理员账户的完整步骤。</span><span class="en-only">A step-by-step guide to changing the kodbox admin password and adding an admin account through the SQLite database.</span></span>
+    <span class="pr-arrow"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+  </a>
+</li>
+<li class="post-item">
+  <a class="post-row" href="/2025/12/07/mac微调llm/">
+    <time datetime="2025-12-07T10:09:19.419Z">2025.12.07</time>
+    <span class="pr-title"><span class="zh-only">0 基础 Mac 微调 LLM</span><span class="en-only">Fine-tuning an LLM on a Mac from Zero</span></span>
+    <span class="pr-sum"><span class="zh-only">在 M1 Max 上走通 DeepSeek-Coder 的下载、格式转换、LoRA 微调与融合全流程。</span><span class="en-only">A full walkthrough of downloading, converting, LoRA fine-tuning, and fusing DeepSeek-Coder on an M1 Max.</span></span>
+    <span class="pr-arrow"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+  </a>
+</li>
+<li class="post-item">
+  <a class="post-row" href="/2025/12/06/hello-world/">
+    <time datetime="2025-12-06T14:21:42.812Z">2025.12.06</time>
+    <span class="pr-title"><span class="zh-only">你好 👋</span><span class="en-only">Hello 👋</span></span>
+    <span class="pr-sum"><span class="zh-only">博客的第一篇文章。</span><span class="en-only">The very first post on this blog.</span></span>
+    <span class="pr-arrow"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+  </a>
+</li>
+  </ul>
+  <p class="more"><a href="/archives/"><span class="zh-only">查看全部文章</span><span class="en-only">All writing</span> <span class="arrow">→</span></a></p>
+</section>
+
+<section class="sec" id="about">
+  <div class="sec-h">
+    <h2><span class="zh-only">关于</span><span class="en-only">About</span></h2>
+    <p>key10000</p>
+  </div>
+  <div class="about">
+    <div class="about-txt">
+      <p class="zh-only">key10000。关注红队、漏洞挖掘与 LLM 自动化渗透，日常用 Go、Java、Python 和 C# 写东西。</p>
+      <p class="en-only">key10000. Focused on red teaming, vulnerability research, and LLM-driven offense; writes mostly in Go, Java, Python, and C#.</p>
+      <p class="zh-only muted">这里放一些工作记录与踩坑笔记，写给自己，也希望对别人有用。</p>
+      <p class="en-only muted">A place for working notes and lessons learned — written for myself, useful to others if it happens to be.</p>
+    </div>
+    <dl class="links">
+      <dt>GitHub</dt><dd><a href="https://github.com/key10000" target="_blank" rel="noopener">key10000 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12h13M13 6l6 6-6 6"/></svg></a></dd>
+      <dt><span class="zh-only">文章</span><span class="en-only">Writing</span></dt><dd><a href="/archives/"><span class="zh-only">全部文章</span><span class="en-only">All posts</span> <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12h13M13 6l6 6-6 6"/></svg></a></dd>
+    </dl>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>© 2026 key10000</span>
+      <nav aria-label="页脚 / Footer">
+        <a href="/archives/"><span class="zh-only">文章</span><span class="en-only">Writing</span></a>
+        <a href="/about/"><span class="zh-only">关于</span><span class="en-only">About</span></a>
+        <a href="https://github.com/key10000" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
   </div>
 </footer>
-
+<dialog id="lightbox" aria-label="图片预览 / Image preview">
+  <button type="button" class="lb-close" aria-label="关闭 / Close">×</button>
+  <img alt="">
+</dialog>
+<script src="/assets/site.js" defer></script>
 </body>
 </html>
-<!-- styles -->
-
-<link rel="stylesheet" href="/lib/font-awesome/css/font-awesome.min.css">
-
-
-<link rel="stylesheet" href="/lib/meslo-LG/styles.css">
-
-
-<link rel="stylesheet" href="/lib/justified-gallery/justifiedGallery.min.css">
-
-
-<!-- jquery -->
-
-<script src="/lib/jquery/jquery.min.js"></script>
-
-
-<script src="/lib/justified-gallery/jquery.justifiedGallery.min.js"></script>
-
-
-<script src="/js/main.js"></script>
-
-
-
-    <!-- Google Analytics -->
-    <script type="text/javascript">
-        (function(i,s,o,g,r,a,m) {i['GoogleAnalyticsObject']=r;i[r]=i[r]||function() {
-        (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-        m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-        })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
-        ga('create', 'G-YF79TR8ETZ', 'auto');
-        ga('send', 'pageview');
-    </script>
-
-
-

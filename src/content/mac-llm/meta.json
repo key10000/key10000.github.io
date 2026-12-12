@@ -1,0 +1,13 @@
+{
+  "id": "mac-llm",
+  "url": "/2025/12/07/mac微调llm/",
+  "date": "2025-12-07T10:09:19.419Z",
+  "title": {
+    "zh": "0 基础 Mac 微调 LLM",
+    "en": "Fine-tuning an LLM on a Mac from Zero"
+  },
+  "summary": {
+    "zh": "在 M1 Max 上走通 DeepSeek-Coder 的下载、格式转换、LoRA 微调与融合全流程。",
+    "en": "A full walkthrough of downloading, converting, LoRA fine-tuning, and fusing DeepSeek-Coder on an M1 Max."
+  }
+}

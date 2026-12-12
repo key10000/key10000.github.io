@@ -1,0 +1,13 @@
+{
+  "id": "kodbox-password",
+  "url": "/2025/12/21/kodbox修改密码/",
+  "date": "2025-12-21T11:13:34.000Z",
+  "title": {
+    "zh": "kodbox 修改密码",
+    "en": "Resetting the kodbox Admin Password"
+  },
+  "summary": {
+    "zh": "通过 SQLite 数据库修改 kodbox 管理员密码、新增管理员账户的完整步骤。",
+    "en": "A step-by-step guide to changing the kodbox admin password and adding an admin account through the SQLite database."
+  }
+}

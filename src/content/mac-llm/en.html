@@ -1,0 +1,265 @@
+<h2 id="en-background">Background</h2>
+<p>Our team needed to buy a Mac Studio to fine-tune DeepSeek. Worried about the number of pitfalls, I first went through the whole workflow on my own 64G M1 Max with a throwaway model, before deciding whether the purchase was worth it.</p>
+<p>For most of the past six months I had been building automated penetration-testing agents and had never fine-tuned an LLM, so I am writing it down here.</p>
+
+<h3 id="en-why-mac">Why a Mac Studio</h3>
+<ul>
+  <li>
+    <p><strong>Cheap and great value</strong> — the first time that has been true of an Apple product for me.</p>
+    <p>A user on Bilibili showed a 512G M3 Ultra running a full, unquantized DeepSeek. Compared with racks of 5090s or H100s, the price-performance ratio is excellent.</p>
+  </li>
+  <li>
+    <p><strong>Unified memory.</strong></p>
+    <p>In a traditional GPU workstation, the CPU and GPU have separate memory systems, and data must be copied across the PCIe bus, which brings significant latency and bandwidth limits. Apple's M-series chips integrate the CPU, GPU, and neural engine on a single die sharing one high-speed memory pool. Machine-learning models can therefore move data between processor cores with <strong>zero copies</strong>, dramatically reducing memory-transfer overhead. For LLM inference or training, this lets the MLX framework exploit the hardware fully: at the same parameter count you get a smoother experience and lower power draw than on traditional architectures — effectively “memory as VRAM.”</p>
+  </li>
+</ul>
+
+<h2 id="en-model-sites">Open model sites</h2>
+<figure class="code" data-lang="text"><pre><code>https://huggingface.co
+
+// mirror for mainland China
+https://hf-mirror.com</code></pre></figure>
+
+<h2 id="en-download">Downloading the model</h2>
+<figure class="code" data-lang="bash"><pre><code>// install git on macOS
+brew install git-xet
+
+git xet install
+
+// this downloads the unquantized model
+// model files are large, be patient
+git clone https://hf-mirror.com/deepseek-ai/deepseek-coder-1.3b-base</code></pre></figure>
+<figure class="shot"><img src="./assets/1764737003379-fca91ede-0153-43f6-b999-018874abf66e.png" alt="Terminal output while downloading the model" loading="lazy"></figure>
+
+<h2 id="en-frameworks">Common machine-learning frameworks</h2>
+<p>I asked DeepSeek to put together an overview of common machine-learning frameworks, for reference only.</p>
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Framework</th><th>Maintainer</th><th>Core focus</th><th>Typical use</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>TensorFlow</strong></td><td>Google</td><td><strong>Production deployment</strong> with a complete toolchain (TensorBoard, TF Serving, TensorFlow Lite) and <strong>multi-GPU / TPU distributed training</strong>.</td><td>Large-scale production systems, enterprise deployment, mobile and edge devices.</td></tr>
+    <tr><td><strong>PyTorch</strong></td><td>Meta (Facebook)</td><td><strong>Research-friendly</strong>, dynamic computation graphs, easy debugging. A very active research community and the default for many new algorithms.</td><td>Academic research, rapid prototyping, highly customized models.</td></tr>
+    <tr><td><strong>Keras (Keras Core)</strong></td><td>Created by Google engineers</td><td><strong>High-level API</strong>, minimalist and modular. <strong>Multiple backends</strong> (TensorFlow, PyTorch, JAX) make model building fast.</td><td>Rapid prototyping, teaching, projects that need to switch backends.</td></tr>
+    <tr><td><strong>JAX</strong></td><td>Google</td><td><strong>Functional programming</strong> for high-performance numerical computing and ML research. Its <strong>composable function transformations</strong> (<code>grad</code>, <code>jit</code>, <code>vmap</code>) are popular in research.</td><td>Scientific work needing high-performance autodiff, parallelism, and hardware acceleration (CPU / GPU / TPU).</td></tr>
+    <tr><td><strong>ML.NET</strong></td><td>Microsoft</td><td>An open-source, cross-platform framework <strong>for .NET developers</strong>. Lets C# or F# developers build custom models without deep ML expertise.</td><td>Embedding ML in existing .NET applications and enterprise backends.</td></tr>
+    <tr><td><strong>MLX</strong></td><td>Apple</td><td><strong>Natively optimized for Apple Silicon</strong>, exploiting the <strong>unified memory architecture</strong>. Its design borrows from PyTorch and JAX, with an intuitive API and the best performance on Apple hardware.</td><td><strong>Apple Silicon</strong> (M1 / M2 / M3 series)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="en-install-mlx">Installing MLX</h2>
+<p>MLX is easy to install with pip:</p>
+<figure class="code" data-lang="bash"><pre><code># base MLX framework
+pip install mlx</code></pre></figure>
+<p><code>mlx-lm</code> is the LLM toolkit for MLX. It handles loading, converting, and running pretrained models:</p>
+<figure class="code" data-lang="bash"><pre><code># for LLM work, mlx-lm is recommended
+pip install mlx-lm -i https://mirrors.aliyun.com/pypi/simple/
+# the Aliyun mirror speeds up downloads considerably in mainland China</code></pre></figure>
+<figure class="shot"><img src="./assets/1764739003023-54fe65d1-b537-4184-a3ea-c1e60e361cf0.png" alt="mlx-lm installed successfully" loading="lazy"></figure>
+
+<h2 id="en-conversion">Converting the model format</h2>
+<p>When you download a pretrained model from Hugging Face (Llama, Mistral, and so on), it is usually stored in PyTorch (<code>.pth</code> or <code>.bin</code>) or Safetensors format. For best performance, MLX uses its own model format.</p>
+<p><strong>Why convert?</strong> Three main reasons:</p>
+<ol>
+  <li><strong>Performance</strong>: the MLX format is optimized for Apple Silicon's unified memory architecture;</li>
+  <li><strong>Load speed</strong>: converted models load faster;</li>
+  <li><strong>Memory efficiency</strong>: lower memory use, especially during inference.</li>
+</ol>
+
+<h3 id="en-convert-command">The conversion command</h3>
+<figure class="code" data-lang="bash"><pre><code>mlx_lm.convert --hf-path ./deepseek-coder-1.3b-base --mlx-path ./deepseek-coder-1.3b-base-mlx</code></pre></figure>
+
+<h3 id="en-convert-problem">Problems encountered during conversion</h3>
+<h4 id="en-no-safetensors"><code>No safetensors found in {model_path}</code></h4>
+<figure class="shot"><img src="./assets/image-20251207185107547.png" alt="The No safetensors found error" loading="lazy"></figure>
+<h4 id="en-reason">Cause</h4>
+<p><code>mlx_lm.convert</code> is designed to look for <code>.safetensors</code> files <strong>first</strong>. If the directory you pass (for example <code>./deepseek-coder-1.3b-base</code>) does not contain that format, it fails immediately instead of recognizing or converting <code>.bin</code> files.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Option</th><th>What to do</th><th>Advantages</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Option 1: convert the PyTorch model directly</strong></td><td>Load it with the <code>transformers</code> library and save it as <code>.safetensors</code>, then run <code>mlx_lm.convert</code>.</td><td>A clear pipeline that guarantees the correct source files.</td></tr>
+    <tr><td><strong>Option 2: re-download from Hugging Face</strong></td><td>Download a copy of the model that already contains <code>.safetensors</code> from the official repository.</td><td>One step, no format issues.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="en-chosen-method">The method I chose</h3>
+<h4 id="en-torch-to-safetensors">Converting a PyTorch model to Safetensors</h4>
+<figure class="code" data-lang="python"><pre><code>from transformers import AutoModelForCausalLM
+import torch
+
+# 1. point to your PyTorch model directory
+model_path = "../deepseek-coder-1.3b-base"
+
+# 2. load the PyTorch model (.bin format) with transformers
+print("Loading PyTorch model...")
+model = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=torch.float16)
+
+# 3. save as safetensors into the same directory
+print("Saving in safetensors format...")
+model.save_pretrained(model_path, safe_serialization=True)
+
+print(f"Done! safetensors saved to: {model_path}")</code></pre></figure>
+<p>The source directory now contains <code>.safetensors</code> files, so the conversion command can be rerun.</p>
+<figure class="shot"><img src="./assets/1764740231237-a0e58009-73b9-4b75-8d14-53f2a9ef47dd.png" alt="Rerunning the model conversion" loading="lazy"></figure>
+<p>Run the format conversion again — done.</p>
+<figure class="shot"><img src="./assets/1764740377733-ca2854f6-047e-4412-b07e-c433d371e0a7.png" alt="Conversion finished" loading="lazy"></figure>
+
+<h3 id="en-same-format">Why both conversions end up as .safetensors</h3>
+<p>At this point I noticed that after two conversions, the output format is <code>.safetensors</code> both times.</p>
+<figure class="shot"><img src="./assets/1764742232175-beba082d-b508-41c7-8654-54af29028326.png" alt="The converted .safetensors files" loading="lazy"></figure>
+<h4 id="en-reason-2">Cause</h4>
+<p>The <code>.safetensors</code> files produced by <code>mlx_lm.convert</code> really are the final, correct, MLX-optimized format. It is not a plain copy: an important “format conversion” happens in the background.</p>
+<p><strong>The core conversion:</strong> PyTorch (or any other framework's) weight tensor layout is rewritten into a layout that matches Apple silicon and MLX memory management, then saved as an <strong>MLX-optimized .safetensors file</strong>.</p>
+<p>The difference between the two conversions:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Aspect</th><th>First conversion</th><th>Second conversion</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Purpose</strong></td><td>Go from PyTorch's <code>.bin</code> to the cross-framework <code>.safetensors</code> <strong>container</strong>.</td><td>Go from any Hugging Face format to the <strong>MLX-optimized format</strong>.</td></tr>
+    <tr><td><strong>Main scenario</strong></td><td>Using Hugging Face models in PyTorch / CUDA / CPU environments.</td><td>Local deployment and inference in the <strong>Mac / MLX ecosystem</strong> (no NVIDIA GPU).</td></tr>
+    <tr><td><strong>Weights</strong></td><td>Unchanged — still the original PyTorch-style weight tensors.</td><td><strong>Fully converted</strong>: tensor layout is rewritten for Apple silicon and MLX.</td></tr>
+    <tr><td><strong>Optimization goal</strong></td><td>Ensure the weights load safely and quickly in tools such as <code>transformers</code>.</td><td>Ensure the highest inference performance and lowest memory use on <strong>Apple Silicon (M-series)</strong>.</td></tr>
+    <tr><td><strong>What the output is</strong></td><td>A “standard container” holding cargo packed for <strong>PyTorch / GPU</strong>.</td><td>A “standard container” holding cargo repacked and optimized for <strong>Apple Silicon / MLX</strong>.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="en-why-not-mlx">So why isn't it called <code>.mlx</code> or <code>.mx</code>?</h3>
+<p>This comes down to file-format design principles. <code>.safetensors</code> is a <strong>safe, efficient, cross-framework tensor storage container</strong>. It is only responsible for <em>storing</em> model weights (plain numbers); it does not decide how a framework <em>interprets</em> them.</p>
+<p>Think of <code>.safetensors</code> as a <strong>standardized “data container”</strong>:</p>
+<ul>
+  <li>A <strong>PyTorch</strong> <code>.safetensors</code> file holds weights suited to the PyTorch framework;</li>
+  <li>An <strong>MLX</strong> <code>.safetensors</code> file holds weights already converted and optimized for MLX;</li>
+  <li>Both use the same “container standard” (the file extension), but the way the cargo is arranged inside (the data layout) is optimized for each platform, which is where the load speed and memory efficiency come from.</li>
+</ul>
+
+<h2 id="en-test-model">Testing whether the model works</h2>
+<p>The download and conversion on macOS are done. Before thinking about fine-tuning, I needed to check that the model runs.</p>
+<figure class="code" data-lang="bash"><pre><code>mlx_lm.chat --model ./deepseek-coder-1.3b-mlx</code></pre></figure>
+<figure class="shot"><img src="./assets/image-20251207190449863.png" alt="Error about the missing chat_template" loading="lazy"></figure>
+<p>A new error appeared. After some reading I found that it happens because the DeepSeek-Coder model does not define a <code>chat_template</code>, which <code>mlx_lm.chat</code> needs to format the conversation.</p>
+<p>In other words: the tokenizer of DeepSeek-Coder is missing the required chat-template configuration.</p>
+<p>Under the hood, <code>mlx_lm.chat</code> calls <code>tokenizer.apply_chat_template()</code> to turn chat messages (such as “hello”) into a format the model was trained on. That conversion depends on a predefined “chat template.” DeepSeek-Coder is a base model focused on code generation, and its official original release has no template designed for chat, so the chat feature cannot be used directly.</p>
+<p>It is like opening an interactive program in a text editor that can only compile: the editor itself cannot run interactive programs, so it errors out.</p>
+<p>So I first ran a simple test in non-chat mode (you could also write a script).</p>
+<figure class="code" data-lang="bash"><pre><code>mlx_lm.generate --model ./deepseek-coder-1.3b-mlx --prompt "hello"</code></pre></figure>
+<figure class="shot"><img src="./assets/1764741326432-39dc90cb-2801-4b07-b18f-c62d5d647168.png" alt="Model generation test output" loading="lazy"></figure>
+
+<h2 id="en-lora">LoRA fine-tuning</h2>
+<figure class="code" data-lang="bash"><pre><code># the dataset lives in ./data
+mlx_lm.lora --model ./deepseek-coder-1.3b-mlx --data ./data --iters 1000 --train</code></pre></figure>
+<figure class="shot"><img src="./assets/image-20251207191258615.png" alt="LoRA training log" loading="lazy"></figure>
+<p>There is a lot of error output here. I was in a hurry to test and grabbed an old dataset without checking text lengths, so individual samples exceeded the token limit of this small model and triggered errors. They did not stop the fine-tuning pipeline from running, so I let it continue.</p>
+<p>After 1000 iterations, the training loss dropped to 0.570, but validation loss stayed high — severe overfitting.</p>
+<figure class="shot"><img src="./assets/1764752259426-79dd3a87-1a21-4e65-a7c3-583f387f2111.png" alt="Training loss and validation loss" loading="lazy"></figure>
+<p>Adapter weights are saved automatically every 100 iterations. You can pick the checkpoint whose loss looked best and fuse that one.</p>
+<figure class="shot"><img src="./assets/1764753215356-2ed438fb-8a4e-40c0-a713-1a7c3e336b2d.png" alt="Adapter files saved every 100 iterations" loading="lazy"></figure>
+
+<h2 id="en-fuse">Fusing</h2>
+<p>Fusing the LoRA adapter with the MLX-LM framework:</p>
+<figure class="code" data-lang="bash"><pre><code>mlx_lm.fuse \
+    --model ./deepseek-coder-1.3b-mlx \
+    --adapter-path ./data/adapters/ \
+    --save-path ./deepseek-coder-lora-fused</code></pre></figure>
+<ol>
+  <li><strong><code>mlx_lm.fuse</code></strong>
+    <ul>
+      <li><code>fuse</code> means “merge”;</li>
+      <li>it <strong>permanently merges</strong> the LoRA adapter weights into the base model;</li>
+      <li>the result is a new model that no longer loads the base model and adapter separately.</li>
+    </ul>
+  </li>
+  <li><strong><code>--model</code></strong>: path to the base model
+    <ul>
+      <li><code>./deepseek-coder-1.3b-mlx</code></li>
+      <li>the DeepSeek-Coder 1.3B base model already converted to MLX format.</li>
+    </ul>
+  </li>
+  <li><strong><code>--adapter-path</code></strong>: path to the adapter
+    <ul>
+      <li><code>./data/adapters/</code></li>
+      <li>contains the LoRA adapter weights (for example <code>0001000_adapters.safetensors</code>);</li>
+      <li>a single file or a directory (the newest adapter in the directory is used).</li>
+    </ul>
+  </li>
+  <li><strong><code>--save-path</code></strong>: where to save
+    <ul>
+      <li><code>./deepseek-coder-lora-fused</code></li>
+      <li>the fused model is written here.</li>
+    </ul>
+  </li>
+</ol>
+
+<h3 id="en-fuse-role">What fusing actually does</h3>
+<figure class="code" data-lang="text"><pre><code>Original pipeline:
+1. Base model: deepseek-coder-1.3b (general code ability)
+2. + LoRA adapter: fine-tuned on a specific dataset (e.g. Java code)
+3. Combined at runtime = a model with Java expertise
+
+After fusing:
+1. New model: deepseek-coder-lora-fused (has Java expertise directly)</code></pre></figure>
+
+<h3 id="en-why-fuse">Why fuse at all?</h3>
+<h4 id="en-pros">Advantages</h4>
+<ol>
+  <li><strong>Faster inference</strong>
+    <ul><li>no adapter has to be applied at runtime.</li></ul>
+  </li>
+  <li><strong>Simpler deployment</strong>
+    <ul>
+      <li>only one model file to manage;</li>
+      <li>production deployment is simpler.</li>
+    </ul>
+  </li>
+  <li><strong>Better memory efficiency</strong>
+    <ul>
+      <li>no need to load the base model and adapter at the same time;</li>
+      <li>lower memory use.</li>
+    </ul>
+  </li>
+  <li><strong>Better compatibility</strong>
+    <ul>
+      <li>some frameworks or tools do not support dynamic LoRA;</li>
+      <li>the fused model is a standard model format.</li>
+    </ul>
+  </li>
+</ol>
+<h4 id="en-cons">Disadvantages</h4>
+<ol>
+  <li><strong>Lost flexibility</strong>
+    <ul>
+      <li>you can no longer switch adapters dynamically;</li>
+      <li>adapters cannot be updated independently.</li>
+    </ul>
+  </li>
+  <li><strong>Storage cost</strong>
+    <ul><li>the fused model needs an extra copy on disk.</li></ul>
+  </li>
+</ol>
+<figure class="shot"><img src="./assets/image-20251207192646684.png" alt="Fusing command output" loading="lazy"></figure>
+
+<h2 id="en-fused-result">Results after fusing</h2>
+<figure class="shot"><img src="./assets/image-20251207192914978.png" alt="First test of the fused model" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/image-20251207192741921.png" alt="Second test of the fused model" loading="lazy"></figure>
+
+<h2 id="en-reflection">Review and reflection</h2>
+<p>This experiment was less about optimizing results than about validating a pipeline. The whole run was unexpectedly smooth — installing the environment, converting the model, preparing data, starting training; none of the steps was especially painful.</p>
+<p>Honestly, though, the final results were not good. The choice of base model sets the ceiling for fine-tuning, and I used <strong>deepseek-coder-1.3b</strong>. Two tests showed something interesting:</p>
+<p>The first test asked it to analyze the Kerberos protocol, and the answers were generic. The second asked it to write a script, and it did noticeably better. Setting correctness aside, the difference itself is telling — code-generation tasks probably play to the base model's original strengths.</p>
+<p>I was not surprised. Looking back, the most important constraint was the <strong>dataset</strong>:</p>
+<ol>
+  <li><strong>Lengths far over the limit</strong>: much technical documentation and many protocol specifications are inherently long, and using them directly for training hurts results;</li>
+  <li><strong>Uneven data quality</strong>: a dataset that has not been carefully cleaned and balanced rarely produces a high-quality adapter;</li>
+  <li><strong>Task alignment</strong>: the base model's original abilities need to line up better with the fine-tuning task.</li>
+</ol>
+<p>The test had limited results, but it validated the whole fine-tuning pipeline. It taught me that:</p>
+<ul>
+  <li><strong>Pipeline feasibility</strong> is confirmed; the technical path is clear;</li>
+  <li><strong>Data quality</strong> is the key bottleneck for fine-tuning results;</li>
+  <li><strong>Further optimization</strong> needs work on data cleaning, task design, and hyperparameters together.</li>
+</ul>
+<p>LLM fine-tuning is like “data sculpture” — a good base model is the raw material, high-quality data is the chisel, and patience plus iteration is the only way to finish the work. This experiment was just the first step. There is a long road ahead, but the direction is clear.</p>

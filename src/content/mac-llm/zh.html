@@ -1,0 +1,265 @@
+<h2 id="background">起因</h2>
+<p>项目组需要购买一台 Mac Studio 对 DeepSeek 进行微调。因为担心坑点多，于是先用自己的 64G M1 Max 随便微调一个模型，走一遍流程，再考虑是否购买。</p>
+<p>最近半年，我大多数时间都在做自动化渗透测试智能体的开发，从来没有对 LLM 进行过微调，所以在这里记录一下。</p>
+
+<h3 id="why-mac">为什么选择 Mac Studio</h3>
+<ul>
+  <li>
+    <p><strong>便宜，性价比高</strong>（第一次在苹果产品上体现出这一点）。</p>
+    <p>B 站上有用户发出 512G 的 M3 Ultra 竟然可以跑没有量化的满血 DeepSeek，相比大量 5090 或者 H100，性价比很高。</p>
+  </li>
+  <li>
+    <p><strong>统一内存。</strong></p>
+    <p>传统 GPU 工作站中，CPU 和 GPU 拥有独立的内存系统，数据交换需要通过 PCIe 总线复制，这带来了显著的延迟和带宽限制。而 Mac Studio 的 M 系列芯片将 CPU、GPU 和神经网络引擎集成在同一芯片上，共享统一的高速内存池——这意味着机器学习模型能够<strong>零拷贝</strong>地在不同处理器核心间流转数据，大幅减少了内存传输开销。当运行 LLM 推理或模型训练时，这种架构使得 MLX 框架能够充分发挥硬件潜力，在相同参数规模下实现比传统架构更流畅的体验和更低的能耗，实现了“内存即显存”的高效计算。</p>
+  </li>
+</ul>
+
+<h2 id="model-sites">开源模型网站</h2>
+<figure class="code" data-lang="text"><pre><code>https://huggingface.co
+
+// 国内镜像地址
+https://hf-mirror.com</code></pre></figure>
+
+<h2 id="download">下载模型</h2>
+<figure class="code" data-lang="bash"><pre><code>// mac 安装 git
+brew install git-xet
+
+git xet install
+
+// 这里下载的是没有经过量化版的模型
+// 下载模型文件会比较慢，模型文件比较大，耐心等待
+git clone https://hf-mirror.com/deepseek-ai/deepseek-coder-1.3b-base</code></pre></figure>
+<figure class="shot"><img src="./assets/1764737003379-fca91ede-0153-43f6-b999-018874abf66e.png" alt="下载模型的终端输出" loading="lazy"></figure>
+
+<h2 id="frameworks">常见的机器学习框架</h2>
+<p>这里我让 DeepSeek 整理了一些常见的机器学习框架，仅供参考。</p>
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>框架名称</th><th>主导者 / 来源</th><th>核心特点与定位</th><th>典型适用场景</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>TensorFlow</strong></td><td>Google</td><td><strong>工业级部署</strong>，拥有完整的工具链（如 TensorBoard、TF Serving、TensorFlow Lite）。支持<strong>多 GPU / TPU 分布式训练</strong>。</td><td>大规模生产系统、企业级部署、移动和边缘设备应用。</td></tr>
+    <tr><td><strong>PyTorch</strong></td><td>Meta (Facebook)</td><td><strong>研究友好</strong>，采用动态计算图，调试灵活。研究社区极度活跃，是许多新算法的首选实现框架。</td><td>学术研究、快速原型开发、需要高度自定义模型的场景。</td></tr>
+    <tr><td><strong>Keras (Keras Core)</strong></td><td>Google 工程师创建</td><td><strong>高阶 API</strong>，以极简和模块化著称。<strong>支持多后端</strong>（TensorFlow、PyTorch、JAX），易于快速构建模型。</td><td>快速原型、教学、希望代码能在不同底层框架间切换的项目。</td></tr>
+    <tr><td><strong>JAX</strong></td><td>Google</td><td><strong>函数式编程</strong>，专为高性能数值计算和机器学习研究设计。其<strong>“可组合的函数变换”</strong>（如 <code>grad</code>、<code>jit</code>、<code>vmap</code>）在研究领域非常流行。</td><td>需要高性能自动微分、并行计算和硬件加速（CPU / GPU / TPU）的科学研究。</td></tr>
+    <tr><td><strong>ML.NET</strong></td><td>微软</td><td><strong>面向 .NET 开发者</strong>的开源跨平台框架。允许 C# 或 F# 开发者构建自定义模型，无需深厚的机器学习专业知识。</td><td>将机器学习集成到现有的 .NET 应用程序、企业级后端系统。</td></tr>
+    <tr><td><strong>MLX</strong></td><td>Apple</td><td><strong>为 Apple Silicon 原生优化</strong>，利用<strong>统一内存架构</strong>实现高效计算。设计借鉴 PyTorch 和 JAX，旨在提供直观的 API 和在苹果设备上的最佳性能。</td><td><strong>Apple Silicon</strong>（M1 / M2 / M3 系列）</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="install-mlx">安装 MLX</h2>
+<p>MLX 的安装非常简单，使用 pip 即可：</p>
+<figure class="code" data-lang="bash"><pre><code># 基础 MLX 框架
+pip install mlx</code></pre></figure>
+<p><code>mlx-lm</code> 是 MLX 的大语言模型工具包，它提供了预训练模型的加载、转换和运行：</p>
+<figure class="code" data-lang="bash"><pre><code># 如果你主要进行大语言模型相关工作，推荐安装 mlx-lm
+pip install mlx-lm -i https://mirrors.aliyun.com/pypi/simple/
+# 使用阿里云镜像可以大幅加速下载速度，特别适合国内用户！</code></pre></figure>
+<figure class="shot"><img src="./assets/1764739003023-54fe65d1-b537-4184-a3ea-c1e60e361cf0.png" alt="mlx-lm 安装完成" loading="lazy"></figure>
+
+<h2 id="conversion">模型格式转换</h2>
+<p>当你从 Hugging Face 下载一个预训练模型（如 Llama、Mistral 等），这些模型通常是用 PyTorch（<code>.pth</code> 或 <code>.bin</code> 文件）或 Safetensors 格式保存的。MLX 框架为了获得最佳性能，需要使用自己的模型格式。</p>
+<p><strong>为什么要转换格式？</strong> 主要有三个原因：</p>
+<ol>
+  <li><strong>性能优化</strong>：MLX 格式针对 Apple Silicon 的统一内存架构进行了优化；</li>
+  <li><strong>加载速度</strong>：转换后的模型加载速度更快；</li>
+  <li><strong>内存效率</strong>：减少内存占用，特别是在模型推理时。</li>
+</ol>
+
+<h3 id="convert-command">转换命令</h3>
+<figure class="code" data-lang="bash"><pre><code>mlx_lm.convert --hf-path ./deepseek-coder-1.3b-base --mlx-path ./deepseek-coder-1.3b-base-mlx</code></pre></figure>
+
+<h3 id="convert-problem">转换时碰到的问题</h3>
+<h4 id="no-safetensors"><code>No safetensors found in {model_path}</code></h4>
+<figure class="shot"><img src="./assets/image-20251207185107547.png" alt="No safetensors found 报错" loading="lazy"></figure>
+<h4 id="reason">原因</h4>
+<p><code>mlx_lm.convert</code> 工具在设计上<strong>优先寻找</strong> <code>.safetensors</code> 文件。当你提供的目录（如 <code>./deepseek-coder-1.3b-base</code>）中没有此格式文件时，便会直接报错，而不会自动识别或转换 <code>.bin</code> 文件。</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>方案</th><th>操作</th><th>优点</th></tr></thead>
+  <tbody>
+    <tr><td><strong>方案一：直接转换 PyTorch 模型</strong></td><td>使用 <code>transformers</code> 库加载并保存为 <code>.safetensors</code> 格式，再使用 <code>mlx_lm.convert</code>。</td><td>流程清晰，能确保获得正确的源文件。</td></tr>
+    <tr><td><strong>方案二：从 Hugging Face 重新下载</strong></td><td>直接从官方仓库下载包含 <code>.safetensors</code> 的模型副本。</td><td>一步到位，避免格式问题。</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="chosen-method">最后选择的方法</h3>
+<h4 id="torch-to-safetensors">将 PyTorch 模型转换为 Safetensors 格式</h4>
+<figure class="code" data-lang="python"><pre><code>from transformers import AutoModelForCausalLM
+import torch
+
+# 1. 指定你的 PyTorch 模型目录
+model_path = "../deepseek-coder-1.3b-base"
+
+# 2. 使用 transformers 加载 PyTorch 模型（.bin 格式）
+print("正在加载 PyTorch 模型...")
+model = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=torch.float16)
+
+# 3. 保存为 safetensors 格式到同一目录
+print("正在保存为 safetensors 格式...")
+model.save_pretrained(model_path, safe_serialization=True)
+
+print(f"转换完成！safetensors 文件已保存至: {model_path}")</code></pre></figure>
+<p>现在，源目录中已包含 <code>.safetensors</code> 文件，可以重新运行之前的转换命令。</p>
+<figure class="shot"><img src="./assets/1764740231237-a0e58009-73b9-4b75-8d14-53f2a9ef47dd.png" alt="重新执行模型转换" loading="lazy"></figure>
+<p>此时再执行格式转化，完成。</p>
+<figure class="shot"><img src="./assets/1764740377733-ca2854f6-047e-4412-b07e-c433d371e0a7.png" alt="转换完成" loading="lazy"></figure>
+
+<h3 id="same-format">为什么两次转换后的格式都是 .safetensors</h3>
+<p>到了这里我发现，经过前面两次转化，两次的转化后格式都是 <code>.safetensors</code>。</p>
+<figure class="shot"><img src="./assets/1764742232175-beba082d-b508-41c7-8654-54af29028326.png" alt="转换后的 .safetensors 文件" loading="lazy"></figure>
+<h4 id="reason-2">原因</h4>
+<p><code>mlx_lm.convert</code> 命令输出的 <code>.safetensors</code> 文件确实是正确的、专为 MLX 框架优化的最终格式。它不是简单的复制，而是在后台完成了一次重要的“格式转换”。</p>
+<p><strong>核心转换：</strong>将 PyTorch（或其他框架）的权重张量布局，转换为与 Apple 芯片和 MLX 框架内存管理高度匹配的布局，保存为 <strong>MLX 优化的 .safetensors 文件</strong>。</p>
+<p>两次转化的区别为：</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>维度</th><th>第一次转换</th><th>第二次转换</th></tr></thead>
+  <tbody>
+    <tr><td><strong>转换目的</strong></td><td>从 PyTorch 的 <code>.bin</code> 转换为跨框架的 <code>.safetensors</code> <strong>容器</strong>。</td><td>从任何 Hugging Face 格式转换为 <strong>MLX 优化格式</strong>。</td></tr>
+    <tr><td><strong>主要场景</strong></td><td>在 PyTorch / CUDA / CPU 环境中使用 Hugging Face 模型。</td><td>在 <strong>Mac / MLX 生态</strong>（无 NVIDIA GPU）中进行本地部署和推理。</td></tr>
+    <tr><td><strong>权重内容</strong></td><td>未改变，仍是原始的 PyTorch 风格权重张量。</td><td><strong>彻底转换</strong>，将张量布局改为 Apple 芯片和 MLX 框架最优的格式。</td></tr>
+    <tr><td><strong>优化目标</strong></td><td>确保权重能被 <code>transformers</code> 等 PyTorch 生态工具安全、快速地加载。</td><td>确保权重能在 <strong>Apple Silicon（M 系列芯片）</strong>上获得最高推理性能和最低内存占用。</td></tr>
+    <tr><td><strong>输出本质</strong></td><td>一个“标准集装箱”，里面装着为 <strong>PyTorch / GPU</strong> 打包的货物。</td><td>一个“标准集装箱”，里面装着为 <strong>Apple Silicon / MLX</strong> 重新打包和优化过的货物。</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="why-not-mlx">这里我就在想，为什么不叫 <code>.mlx</code> 或 <code>.mx</code> 呢？</h3>
+<p>这涉及文件格式的设计原则。<code>.safetensors</code> 本身是一种<strong>安全、高效且跨框架的张量存储容器</strong>，它只负责“存放”模型的权重数据（纯数字），而不决定框架如何“解释”这些权重。</p>
+<p>你可以把 <code>.safetensors</code> 理解成一个<strong>标准化的“数据集装箱”</strong>：</p>
+<ul>
+  <li><strong>PyTorch</strong> 的 <code>.safetensors</code> 文件，里面装的是适合 PyTorch 框架使用的模型权重；</li>
+  <li><strong>MLX</strong> 的 <code>.safetensors</code> 文件，里面装的则是已经为 MLX 框架转换和优化过的权重；</li>
+  <li>两者使用相同的“集装箱标准”（文件后缀），但内部货物的“摆放方式”（数据布局）是针对各自平台优化的，因此加载速度和内存效率最高。</li>
+</ul>
+
+<h2 id="test-model">测试新下载的模型是否可用</h2>
+<p>到此为止，已经完成了 Mac 平台上模型的下载以及转换，需要先测试一下是否可以正常运行，才能考虑接下来微调的事情。</p>
+<figure class="code" data-lang="bash"><pre><code>mlx_lm.chat --model ./deepseek-coder-1.3b-mlx</code></pre></figure>
+<figure class="shot"><img src="./assets/image-20251207190449863.png" alt="缺少 chat_template 的报错" loading="lazy"></figure>
+<p>发生了新的报错。经过一番查阅，发现这个错误是因为 DeepSeek-Coder 模型没有设置 <code>chat_template</code>，而 <code>mlx_lm.chat</code> 需要这个模板来格式化对话。</p>
+<p>也就是说：当前 DeepSeek-Coder 模型的分词器（Tokenizer）缺少必需的聊天模板配置。</p>
+<p><code>mlx_lm.chat</code> 命令的底层逻辑是调用 <code>tokenizer.apply_chat_template()</code> 方法，将对话消息（如“你好”）转换成模型训练时能识别的格式。但这个转换需要依赖一个预先定义好的“聊天模板”。DeepSeek-Coder 是一个专注于代码生成的基础模型，其官方原始版本并没有配置为聊天对话设计的模板，所以无法直接使用 chat 功能。</p>
+<p>这就像你拿一个只有编译功能的文本编辑器去运行交互式程序，编辑器本身没有运行交互程序的能力，所以会报错。</p>
+<p>于是这里先使用非聊天模式进行简单测试（当然，这里也可以编写一个脚本）。</p>
+<figure class="code" data-lang="bash"><pre><code>mlx_lm.generate --model ./deepseek-coder-1.3b-mlx --prompt "你好"</code></pre></figure>
+<figure class="shot"><img src="./assets/1764741326432-39dc90cb-2801-4b07-b18f-c62d5d647168.png" alt="模型生成测试输出" loading="lazy"></figure>
+
+<h2 id="lora">LoRA 微调</h2>
+<figure class="code" data-lang="bash"><pre><code># data 目录下存放数据集
+mlx_lm.lora --model ./deepseek-coder-1.3b-mlx --data ./data --iters 1000 --train</code></pre></figure>
+<figure class="shot"><img src="./assets/image-20251207191258615.png" alt="LoRA 训练日志" loading="lazy"></figure>
+<p>这里有很多错误信息，是因为着急测试，随便找了一份之前制作的数据集，没有考虑到数据集的文本长度，导致数据集中单条数据超过了这个小参数模型的 token 长度限制，所以发生了错误信息。但这暂时不影响跑通这次微调的流程，所以没有暂停。</p>
+<p>如下：经过 1000 次迭代，成功将 loss 降低到 0.570，但是 Val loss 却比较高，过拟合现象非常严重。</p>
+<figure class="shot"><img src="./assets/1764752259426-79dd3a87-1a21-4e65-a7c3-583f387f2111.png" alt="训练 loss 与验证 loss" loading="lazy"></figure>
+<p>训练过程每 100 次迭代会自动保存一次适配器权重文件，可以根据当时的 loss 值，自行挑选合适的进行合体。</p>
+<figure class="shot"><img src="./assets/1764753215356-2ed438fb-8a4e-40c0-a713-1a7c3e336b2d.png" alt="每 100 次迭代保存的适配器文件" loading="lazy"></figure>
+
+<h2 id="fuse">融合</h2>
+<p>使用 MLX-LM 框架融合 LoRA 适配器：</p>
+<figure class="code" data-lang="bash"><pre><code>mlx_lm.fuse \
+    --model ./deepseek-coder-1.3b-mlx \
+    --adapter-path ./data/adapters/ \
+    --save-path ./deepseek-coder-lora-fused</code></pre></figure>
+<ol>
+  <li><strong><code>mlx_lm.fuse</code></strong>
+    <ul>
+      <li><code>fuse</code> 是“融合”的意思；</li>
+      <li>这是将 LoRA 适配器权重<strong>永久合并</strong>到基础模型中的操作；</li>
+      <li>融合后得到一个新模型，不再需要分别加载基础模型和适配器。</li>
+    </ul>
+  </li>
+  <li><strong><code>--model</code></strong>：基础模型路径
+    <ul>
+      <li><code>./deepseek-coder-1.3b-mlx</code></li>
+      <li>这是已经转换为 MLX 格式的 DeepSeek-Coder 1.3B 基础模型。</li>
+    </ul>
+  </li>
+  <li><strong><code>--adapter-path</code></strong>：适配器路径
+    <ul>
+      <li><code>./data/adapters/</code></li>
+      <li>包含 LoRA 适配器权重文件（如 <code>0001000_adapters.safetensors</code>）；</li>
+      <li>可以是单个文件或目录（目录中会使用最新的适配器）。</li>
+    </ul>
+  </li>
+  <li><strong><code>--save-path</code></strong>：保存路径
+    <ul>
+      <li><code>./deepseek-coder-lora-fused</code></li>
+      <li>融合后的新模型将保存到这个位置。</li>
+    </ul>
+  </li>
+</ol>
+
+<h3 id="fuse-role">融合过程的实际作用</h3>
+<figure class="code" data-lang="text"><pre><code>原始流程：
+1. 基础模型：deepseek-coder-1.3b（通用代码能力）
+2. + LoRA 适配器：在特定数据集上微调（如 Java 代码）
+3. 运行时组合 = 具备 Java 专业能力的模型
+
+融合后：
+1. 新模型：deepseek-coder-lora-fused（直接具备 Java 专业能力）</code></pre></figure>
+
+<h3 id="why-fuse">为什么需要融合？</h3>
+<h4 id="pros">优点</h4>
+<ol>
+  <li><strong>推理速度更快</strong>
+    <ul><li>无需在运行时应用适配器。</li></ul>
+  </li>
+  <li><strong>部署更简单</strong>
+    <ul>
+      <li>只需要管理一个模型文件；</li>
+      <li>简化了生产环境部署。</li>
+    </ul>
+  </li>
+  <li><strong>内存效率更高</strong>
+    <ul>
+      <li>不需要同时加载基础模型和适配器；</li>
+      <li>减少内存占用。</li>
+    </ul>
+  </li>
+  <li><strong>兼容性更好</strong>
+    <ul>
+      <li>某些框架 / 工具可能不支持动态 LoRA；</li>
+      <li>融合后成为标准模型格式。</li>
+    </ul>
+  </li>
+</ol>
+<h4 id="cons">缺点</h4>
+<ol>
+  <li><strong>失去灵活性</strong>
+    <ul>
+      <li>无法再动态切换不同适配器；</li>
+      <li>无法单独更新适配器。</li>
+    </ul>
+  </li>
+  <li><strong>存储占用</strong>
+    <ul><li>需要额外存储融合后的模型副本。</li></ul>
+  </li>
+</ol>
+<figure class="shot"><img src="./assets/image-20251207192646684.png" alt="融合命令输出" loading="lazy"></figure>
+
+<h2 id="fused-result">融合后的效果</h2>
+<figure class="shot"><img src="./assets/image-20251207192914978.png" alt="融合后模型测试一" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/image-20251207192741921.png" alt="融合后模型测试二" loading="lazy"></figure>
+
+<h2 id="reflection">效果复盘与思考</h2>
+<p>在追求大模型微调的旅程中，我的这次实验更偏向于“流程验证”而非“效果优化”。整个流程走下来，意外地顺畅简单——安装环境、转换模型、准备数据、启动训练，每一步都没有遇到太多坑。</p>
+<p>不过，坦诚地说，最终的效果并不理想。模型底座的选择在很大程度上决定了微调的天花板，我这次选用的是 <strong>deepseek-coder-1.3b</strong>。从两次测试可以看出一些有趣的现象：</p>
+<p>第一次测试要求分析 Kerberos 协议，模型回答得比较泛泛；第二次测试要求写一个脚本，反而表现得更好一些。抛开答案正确性不谈，这个差异本身就值得玩味——代码生成任务可能更符合这个模型底座的原始优势。</p>
+<p>看到这样的结果，我并不意外。回顾整个过程，最关键的制约因素其实是<strong>数据集</strong>：</p>
+<ol>
+  <li><strong>长度严重超标</strong>：许多技术文档和协议规范本身就冗长，直接用于训练必然影响效果；</li>
+  <li><strong>数据质量不均</strong>：未经过精心清洗和平衡的数据集，很难训练出高质量的适配器；</li>
+  <li><strong>任务匹配度</strong>：模型底座的原始能力与微调任务之间需要更好的对齐。</li>
+</ol>
+<p>这次测试虽然效果有限，但验证了整个微调流程的可行性。它让我明白：</p>
+<ul>
+  <li><strong>流程可行性</strong>已得到验证，技术路径清晰；</li>
+  <li><strong>数据质量</strong>是决定微调效果的关键瓶颈；</li>
+  <li><strong>后续优化</strong>需要从数据清洗、任务设计、超参调整多管齐下。</li>
+</ul>
+<p>大模型微调就像是“数据雕刻艺术”——好的底座是原材料，高质量的数据是雕刻刀，而耐心和迭代则是完成作品的不二法门。这次实验只是第一步，路还很长，但方向已经清晰。</p>

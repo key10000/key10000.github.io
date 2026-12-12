@@ -29,7 +29,7 @@ git xet install
 // 这里下载的是没有经过量化版的模型
 // 下载模型文件会比较慢，模型文件比较大，耐心等待
 git clone https://hf-mirror.com/deepseek-ai/deepseek-coder-1.3b-base</code></pre></figure>
-<figure class="shot"><img src="./assets/1764737003379-fca91ede-0153-43f6-b999-018874abf66e.png" alt="下载模型的终端输出" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/1764737003379-fca91ede-0153-43f6-b999-018874abf66e.webp" alt="下载模型的终端输出" loading="lazy"></figure>
 
 <h2 id="frameworks">常见的机器学习框架</h2>
 <p>这里我让 DeepSeek 整理了一些常见的机器学习框架，仅供参考。</p>
@@ -57,7 +57,7 @@ pip install mlx</code></pre></figure>
 <figure class="code" data-lang="bash"><pre><code># 如果你主要进行大语言模型相关工作，推荐安装 mlx-lm
 pip install mlx-lm -i https://mirrors.aliyun.com/pypi/simple/
 # 使用阿里云镜像可以大幅加速下载速度，特别适合国内用户！</code></pre></figure>
-<figure class="shot"><img src="./assets/1764739003023-54fe65d1-b537-4184-a3ea-c1e60e361cf0.png" alt="mlx-lm 安装完成" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/1764739003023-54fe65d1-b537-4184-a3ea-c1e60e361cf0.webp" alt="mlx-lm 安装完成" loading="lazy"></figure>
 
 <h2 id="conversion">模型格式转换</h2>
 <p>当你从 Hugging Face 下载一个预训练模型（如 Llama、Mistral 等），这些模型通常是用 PyTorch（<code>.pth</code> 或 <code>.bin</code> 文件）或 Safetensors 格式保存的。MLX 框架为了获得最佳性能，需要使用自己的模型格式。</p>
@@ -73,7 +73,7 @@ pip install mlx-lm -i https://mirrors.aliyun.com/pypi/simple/
 
 <h3 id="convert-problem">转换时碰到的问题</h3>
 <h4 id="no-safetensors"><code>No safetensors found in {model_path}</code></h4>
-<figure class="shot"><img src="./assets/image-20251207185107547.png" alt="No safetensors found 报错" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/image-20251207185107547.webp" alt="No safetensors found 报错" loading="lazy"></figure>
 <h4 id="reason">原因</h4>
 <p><code>mlx_lm.convert</code> 工具在设计上<strong>优先寻找</strong> <code>.safetensors</code> 文件。当你提供的目录（如 <code>./deepseek-coder-1.3b-base</code>）中没有此格式文件时，便会直接报错，而不会自动识别或转换 <code>.bin</code> 文件。</p>
 <div class="table-wrap">
@@ -104,13 +104,13 @@ model.save_pretrained(model_path, safe_serialization=True)
 
 print(f"转换完成！safetensors 文件已保存至: {model_path}")</code></pre></figure>
 <p>现在，源目录中已包含 <code>.safetensors</code> 文件，可以重新运行之前的转换命令。</p>
-<figure class="shot"><img src="./assets/1764740231237-a0e58009-73b9-4b75-8d14-53f2a9ef47dd.png" alt="重新执行模型转换" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/1764740231237-a0e58009-73b9-4b75-8d14-53f2a9ef47dd.webp" alt="重新执行模型转换" loading="lazy"></figure>
 <p>此时再执行格式转化，完成。</p>
-<figure class="shot"><img src="./assets/1764740377733-ca2854f6-047e-4412-b07e-c433d371e0a7.png" alt="转换完成" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/1764740377733-ca2854f6-047e-4412-b07e-c433d371e0a7.webp" alt="转换完成" loading="lazy"></figure>
 
 <h3 id="same-format">为什么两次转换后的格式都是 .safetensors</h3>
 <p>到了这里我发现，经过前面两次转化，两次的转化后格式都是 <code>.safetensors</code>。</p>
-<figure class="shot"><img src="./assets/1764742232175-beba082d-b508-41c7-8654-54af29028326.png" alt="转换后的 .safetensors 文件" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/1764742232175-beba082d-b508-41c7-8654-54af29028326.webp" alt="转换后的 .safetensors 文件" loading="lazy"></figure>
 <h4 id="reason-2">原因</h4>
 <p><code>mlx_lm.convert</code> 命令输出的 <code>.safetensors</code> 文件确实是正确的、专为 MLX 框架优化的最终格式。它不是简单的复制，而是在后台完成了一次重要的“格式转换”。</p>
 <p><strong>核心转换：</strong>将 PyTorch（或其他框架）的权重张量布局，转换为与 Apple 芯片和 MLX 框架内存管理高度匹配的布局，保存为 <strong>MLX 优化的 .safetensors 文件</strong>。</p>
@@ -140,24 +140,24 @@ print(f"转换完成！safetensors 文件已保存至: {model_path}")</code></pr
 <h2 id="test-model">测试新下载的模型是否可用</h2>
 <p>到此为止，已经完成了 Mac 平台上模型的下载以及转换，需要先测试一下是否可以正常运行，才能考虑接下来微调的事情。</p>
 <figure class="code" data-lang="bash"><pre><code>mlx_lm.chat --model ./deepseek-coder-1.3b-mlx</code></pre></figure>
-<figure class="shot"><img src="./assets/image-20251207190449863.png" alt="缺少 chat_template 的报错" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/image-20251207190449863.webp" alt="缺少 chat_template 的报错" loading="lazy"></figure>
 <p>发生了新的报错。经过一番查阅，发现这个错误是因为 DeepSeek-Coder 模型没有设置 <code>chat_template</code>，而 <code>mlx_lm.chat</code> 需要这个模板来格式化对话。</p>
 <p>也就是说：当前 DeepSeek-Coder 模型的分词器（Tokenizer）缺少必需的聊天模板配置。</p>
 <p><code>mlx_lm.chat</code> 命令的底层逻辑是调用 <code>tokenizer.apply_chat_template()</code> 方法，将对话消息（如“你好”）转换成模型训练时能识别的格式。但这个转换需要依赖一个预先定义好的“聊天模板”。DeepSeek-Coder 是一个专注于代码生成的基础模型，其官方原始版本并没有配置为聊天对话设计的模板，所以无法直接使用 chat 功能。</p>
 <p>这就像你拿一个只有编译功能的文本编辑器去运行交互式程序，编辑器本身没有运行交互程序的能力，所以会报错。</p>
 <p>于是这里先使用非聊天模式进行简单测试（当然，这里也可以编写一个脚本）。</p>
 <figure class="code" data-lang="bash"><pre><code>mlx_lm.generate --model ./deepseek-coder-1.3b-mlx --prompt "你好"</code></pre></figure>
-<figure class="shot"><img src="./assets/1764741326432-39dc90cb-2801-4b07-b18f-c62d5d647168.png" alt="模型生成测试输出" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/1764741326432-39dc90cb-2801-4b07-b18f-c62d5d647168.webp" alt="模型生成测试输出" loading="lazy"></figure>
 
 <h2 id="lora">LoRA 微调</h2>
 <figure class="code" data-lang="bash"><pre><code># data 目录下存放数据集
 mlx_lm.lora --model ./deepseek-coder-1.3b-mlx --data ./data --iters 1000 --train</code></pre></figure>
-<figure class="shot"><img src="./assets/image-20251207191258615.png" alt="LoRA 训练日志" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/image-20251207191258615.webp" alt="LoRA 训练日志" loading="lazy"></figure>
 <p>这里有很多错误信息，是因为着急测试，随便找了一份之前制作的数据集，没有考虑到数据集的文本长度，导致数据集中单条数据超过了这个小参数模型的 token 长度限制，所以发生了错误信息。但这暂时不影响跑通这次微调的流程，所以没有暂停。</p>
 <p>如下：经过 1000 次迭代，成功将 loss 降低到 0.570，但是 Val loss 却比较高，过拟合现象非常严重。</p>
-<figure class="shot"><img src="./assets/1764752259426-79dd3a87-1a21-4e65-a7c3-583f387f2111.png" alt="训练 loss 与验证 loss" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/1764752259426-79dd3a87-1a21-4e65-a7c3-583f387f2111.webp" alt="训练 loss 与验证 loss" loading="lazy"></figure>
 <p>训练过程每 100 次迭代会自动保存一次适配器权重文件，可以根据当时的 loss 值，自行挑选合适的进行合体。</p>
-<figure class="shot"><img src="./assets/1764753215356-2ed438fb-8a4e-40c0-a713-1a7c3e336b2d.png" alt="每 100 次迭代保存的适配器文件" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/1764753215356-2ed438fb-8a4e-40c0-a713-1a7c3e336b2d.webp" alt="每 100 次迭代保存的适配器文件" loading="lazy"></figure>
 
 <h2 id="fuse">融合</h2>
 <p>使用 MLX-LM 框架融合 LoRA 适配器：</p>
@@ -240,11 +240,11 @@ mlx_lm.lora --model ./deepseek-coder-1.3b-mlx --data ./data --iters 1000 --train
     <ul><li>需要额外存储融合后的模型副本。</li></ul>
   </li>
 </ol>
-<figure class="shot"><img src="./assets/image-20251207192646684.png" alt="融合命令输出" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/image-20251207192646684.webp" alt="融合命令输出" loading="lazy"></figure>
 
 <h2 id="fused-result">融合后的效果</h2>
-<figure class="shot"><img src="./assets/image-20251207192914978.png" alt="融合后模型测试一" loading="lazy"></figure>
-<figure class="shot"><img src="./assets/image-20251207192741921.png" alt="融合后模型测试二" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/image-20251207192914978.webp" alt="融合后模型测试一" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/image-20251207192741921.webp" alt="融合后模型测试二" loading="lazy"></figure>
 
 <h2 id="reflection">效果复盘与思考</h2>
 <p>在追求大模型微调的旅程中，我的这次实验更偏向于“流程验证”而非“效果优化”。整个流程走下来，意外地顺畅简单——安装环境、转换模型、准备数据、启动训练，每一步都没有遇到太多坑。</p>

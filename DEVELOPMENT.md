@@ -16,7 +16,7 @@ tools/translate.mjs            # 调 GitHub Models 生成英文
 assets/site.css                # 全站样式
 assets/site.js                 # 交互：语言切换、点阵光效、目录高亮、图片灯箱等
 images/                        # 图标与社交预览图
-index.html  archives/  about/  2025/.../    # 构建产物（勿手改）
+index.html  en/  archives/  about/  2025/.../    # 构建产物（勿手改）
 ```
 
 文章正文是 HTML 片段（不含 `<html>`/`<body>`），常规的 `h2`、`h3`、`p`、`ul`、`table` 都可以直接写。代码块用：
@@ -94,10 +94,28 @@ GITHUB_TOKEN=$(gh auth token) node tools/translate.mjs --force
 ## 设计说明
 
 - 浅灰“展墙”底色 + 近黑文字 + 信号橙强调色，深色模式跟随系统。
-- 全站中/英双语，右上角切换；首次访问按浏览器语言自动选择（中文浏览器显示中文，其余显示英文），选择记录在 `localStorage`。
+- 全站中/英双语，中文在 `/`，英文在 `/en/`；右上角切换会跳转到对应语言的同一页面。
+- 中文页在浏览器语言为英文（或之前选过 EN）时会自动跳到对应的 `/en/` 地址；爬虫不做跳转。选择记录在 `localStorage`。
 - 首页点阵背景会跟随鼠标点亮；文章页有目录高亮、阅读进度条、图片灯箱。
 - 字体使用系统字体，不加载外部资源。
 - 尊重 `prefers-reduced-motion`：关闭滚动动效与文字解码动画。
+
+## SEO
+
+构建时自动生成：
+
+- 每页独立的 title/description/canonical、OG/Twitter 卡片、`robots` meta
+- JSON-LD：WebSite、Person、BlogPosting、CollectionPage
+- 中文页与 `/en/` 英文页互相声明 `hreflang`，`x-default` 指向中文
+- `robots.txt` 与带 hreflang 的 `sitemap.xml`
+- 文章图片自动写入 `width`/`height` 和 `decoding="async"`，减少 CLS
+- 文章截图使用 WebP（约 2.3MB），原 PNG 保留作回退和尺寸来源
+- 爬虫 UA 固定中文视图，避免 Googlebot 被自动跳转到英文
+
+还需要手动完成：
+
+- 在 Google Search Console / Bing Webmaster 验证站点，提交 `https://key10000.github.io/sitemap.xml`
+- 可选：为截图生成多尺寸 `srcset`，进一步改善慢速网络下的 LCP
 
 ## 部署
 

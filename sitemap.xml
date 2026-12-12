@@ -1,9 +1,87 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://key10000.github.io/</loc><lastmod>2025-12-21</lastmod></url>
-  <url><loc>https://key10000.github.io/archives/</loc><lastmod>2025-12-21</lastmod></url>
-  <url><loc>https://key10000.github.io/about/</loc><lastmod>2025-12-21</lastmod></url>
-  <url><loc>https://key10000.github.io/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/</loc><lastmod>2025-12-21</lastmod></url>
-  <url><loc>https://key10000.github.io/2025/12/07/mac%E5%BE%AE%E8%B0%83llm/</loc><lastmod>2025-12-07</lastmod></url>
-  <url><loc>https://key10000.github.io/2025/12/06/hello-world/</loc><lastmod>2025-12-06</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://key10000.github.io/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://key10000.github.io/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://key10000.github.io/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://key10000.github.io/"/>
+  </url>
+  <url>
+    <loc>https://key10000.github.io/en/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://key10000.github.io/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://key10000.github.io/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://key10000.github.io/"/>
+  </url>
+  <url>
+    <loc>https://key10000.github.io/archives/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://key10000.github.io/archives/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://key10000.github.io/en/archives/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://key10000.github.io/archives/"/>
+  </url>
+  <url>
+    <loc>https://key10000.github.io/en/archives/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://key10000.github.io/archives/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://key10000.github.io/en/archives/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://key10000.github.io/archives/"/>
+  </url>
+  <url>
+    <loc>https://key10000.github.io/about/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://key10000.github.io/about/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://key10000.github.io/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://key10000.github.io/about/"/>
+  </url>
+  <url>
+    <loc>https://key10000.github.io/en/about/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://key10000.github.io/about/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://key10000.github.io/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://key10000.github.io/about/"/>
+  </url>
+  <url>
+    <loc>https://key10000.github.io/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/</loc>
+    <lastmod>2025-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://key10000.github.io/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://key10000.github.io/en/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://key10000.github.io/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/"/>
+  </url>
+  <url>
+    <loc>https://key10000.github.io/en/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/</loc>
+    <lastmod>2025-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://key10000.github.io/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://key10000.github.io/en/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://key10000.github.io/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/"/>
+  </url>
+  <url>
+    <loc>https://key10000.github.io/2025/12/07/mac%E5%BE%AE%E8%B0%83llm/</loc>
+    <lastmod>2025-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://key10000.github.io/2025/12/07/mac%E5%BE%AE%E8%B0%83llm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://key10000.github.io/en/2025/12/07/mac%E5%BE%AE%E8%B0%83llm/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://key10000.github.io/2025/12/07/mac%E5%BE%AE%E8%B0%83llm/"/>
+  </url>
+  <url>
+    <loc>https://key10000.github.io/en/2025/12/07/mac%E5%BE%AE%E8%B0%83llm/</loc>
+    <lastmod>2025-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://key10000.github.io/2025/12/07/mac%E5%BE%AE%E8%B0%83llm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://key10000.github.io/en/2025/12/07/mac%E5%BE%AE%E8%B0%83llm/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://key10000.github.io/2025/12/07/mac%E5%BE%AE%E8%B0%83llm/"/>
+  </url>
+  <url>
+    <loc>https://key10000.github.io/2025/12/06/hello-world/</loc>
+    <lastmod>2025-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://key10000.github.io/2025/12/06/hello-world/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://key10000.github.io/en/2025/12/06/hello-world/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://key10000.github.io/2025/12/06/hello-world/"/>
+  </url>
+  <url>
+    <loc>https://key10000.github.io/en/2025/12/06/hello-world/</loc>
+    <lastmod>2025-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://key10000.github.io/2025/12/06/hello-world/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://key10000.github.io/en/2025/12/06/hello-world/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://key10000.github.io/2025/12/06/hello-world/"/>
+  </url>
 </urlset>

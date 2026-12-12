@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Resetting the kodbox Admin Password — key10000</title>
+<meta name="description" content="A step-by-step guide to changing the kodbox admin password and adding an admin account through the SQLite database.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="key10000">
+<link rel="canonical" href="https://key10000.github.io/en/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/">
+<link rel="alternate" hreflang="zh-CN" href="https://key10000.github.io/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/">
+<link rel="alternate" hreflang="en" href="https://key10000.github.io/en/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/">
+<link rel="alternate" hreflang="x-default" href="https://key10000.github.io/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Resetting the kodbox Admin Password — key10000">
+<meta property="og:description" content="A step-by-step guide to changing the kodbox admin password and adding an admin account through the SQLite database.">
+<meta property="og:url" content="https://key10000.github.io/en/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/">
+<meta property="og:site_name" content="key10000">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://key10000.github.io/images/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="key10000 — Red teaming · Vulnerability research · LLM-driven offense">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Resetting the kodbox Admin Password — key10000">
+<meta name="twitter:description" content="A step-by-step guide to changing the kodbox admin password and adding an admin account through the SQLite database.">
+<meta name="twitter:image" content="https://key10000.github.io/images/og.png">
+<meta name="theme-color" content="#ECEDEE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
+<meta property="article:published_time" content="2025-12-21T11:13:34.000Z">
+<meta property="article:author" content="https://key10000.github.io/en/about/">
+<meta property="article:section" content="Notes">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Resetting the kodbox Admin Password","alternativeHeadline":"kodbox 修改密码","description":"A step-by-step guide to changing the kodbox admin password and adding an admin account through the SQLite database.","url":"https://key10000.github.io/en/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/","mainEntityOfPage":{"@type":"WebPage","@id":"https://key10000.github.io/en/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/"},"datePublished":"2025-12-21T11:13:34.000Z","dateModified":"2025-12-21T11:13:34.000Z","inLanguage":"en","author":{"@type":"Person","name":"key10000","url":"https://key10000.github.io/en/about/"},"publisher":{"@type":"Person","name":"key10000","url":"https://key10000.github.io/en/about/"},"image":"https://key10000.github.io/images/og.png","isPartOf":{"@id":"https://key10000.github.io/#website"}}</script>
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/images/icon-180.png">
+<link rel="stylesheet" href="/assets/site.css">
+
+</head>
+<body class="page-post">
+<a class="skip" href="#main"><span class="zh-only">跳到主内容</span><span class="en-only">Skip to content</span></a>
+<div class="fx" aria-hidden="true"></div>
+<header class="top wrap">
+  <a class="mark" href="/en/">key10000</a>
+  <nav aria-label="主导航 / Main">
+    <a href="/en/archives/"><span class="zh-only">文章</span><span class="en-only">Writing</span></a>
+    <a href="/en/about/"><span class="zh-only">关于</span><span class="en-only">About</span></a>
+    <a class="ico" href="https://github.com/key10000" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+    <span class="lang" role="group" aria-label="语言 / Language"><a href="/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/" hreflang="zh-CN" data-lang="zh">中</a><a class="on" href="/en/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/" data-lang="en" aria-current="true">EN</a></span>
+  </nav>
+</header>
+<main id="main" class="wrap">
+<div class="progress" aria-hidden="true"></div>
+<article class="article">
+  <header class="article-head">
+    <a class="back" href="/en/archives/">← <span class="zh-only">全部文章</span><span class="en-only">All writing</span></a>
+    <p class="kicker"><span class="zh-only">笔记</span><span class="en-only">Notes</span></p>
+    <h1><span class="zh-only">kodbox 修改密码</span><span class="en-only">Resetting the kodbox Admin Password</span></h1>
+    <p class="standfirst"><span class="zh-only">通过 SQLite 数据库修改 kodbox 管理员密码、新增管理员账户的完整步骤。</span><span class="en-only">A step-by-step guide to changing the kodbox admin password and adding an admin account through the SQLite database.</span></p>
+    <div class="art-meta">
+      <time datetime="2025-12-21T11:13:34.000Z">2025.12.21</time>
+      <span aria-hidden="true">·</span>
+      <span>2 min read</span>
+    </div>
+  </header>
+  <div class="article-wrap">
+    <div class="prose">
+      <div class="en-only"><h2 id="en-change-password">Changing the admin password</h2>
+<p>kodbox stores passwords as <code>md5(salt.pass)</code>, so before changing the admin password or adding an account you first need to find the salt.</p>
+
+<h3 id="en-salt-location">Where the salt lives</h3>
+<p>This installation uses a local SQLite database. The default database is a PHP file in the <code>system</code> directory named with 12 random characters.</p>
+<p>The salt is in the <code>user_meta</code> table. Other database backends should use the same table (I did not test them).</p>
+<figure class="code" data-lang="bash"><pre><code>sqlite3 xxxxxxxxxxxx.php
+.tables</code></pre></figure>
+<figure class="shot"><img src="/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/1766310888394-b0f61fcd-2c72-47a7-834c-132ab3db8a74.webp" alt="Opening the SQLite database and listing tables" loading="lazy" width="1034" height="236" decoding="async"></figure>
+<figure class="code" data-lang="sql"><pre><code>select * from user_meta;</code></pre></figure>
+<figure class="shot"><img src="/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/1766310796140-da91426a-a410-4439-9908-d412ef17eb3b.webp" alt="Contents of the user_meta table" loading="lazy" width="676" height="240" decoding="async"></figure>
+<p>Once you have the salt, hash <code>123456</code> with it (I used cmd5).</p>
+<figure class="code" data-lang="text"><pre><code>0d5a0437c397f6cbfaf23acc293bf022</code></pre></figure>
+<figure class="shot"><img src="/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/1766311161654-98d62262-3dc2-4c94-ab4f-5379a24fcfa5.webp" alt="Computing the MD5 of the new password with the salt" loading="lazy" width="1958" height="1224" decoding="async"></figure>
+
+<h3 id="en-update-password">Updating the admin password</h3>
+<p>Then update the admin password.</p>
+<figure class="code" data-lang="sql"><pre><code>update user set password='encrypted_password' where name='username_to_change';</code></pre></figure>
+<h4 id="en-notes">Notes</h4>
+<ul>
+  <li>The administrator is not always called <code>admin</code>. Usually the first row of the <code>user</code> table (userid 1, the first account created) is the system administrator; the third column is the admin flag.</li>
+</ul>
+<figure class="shot"><img src="/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/1766313973631-e14c9398-783e-470c-906e-e8ae56b735fb.webp" alt="The admin account in the user table" loading="lazy" width="422" height="92" decoding="async"></figure>
+<ul>
+  <li>The second column of <code>user_meta</code> is userid and maps to the first column of the <code>user</code> table. It is added automatically and cannot be customized, so make sure you pick the right salt.</li>
+</ul>
+
+<h2 id="en-add-admin">Adding an administrator account</h2>
+<figure class="code" data-lang="sql"><pre><code>INSERT INTO "user" (
+    "name", "roleID", "email", "phone", "nickName", "avatar", "sex", "password",
+    "sizeMax", "sizeUse", "status", "lastLogin", "modifyTime", "createTime"
+) VALUES (
+    'add_user_test', -- username to add
+    3, -- administrator
+    '',
+    '',
+    '添加管理员测试', -- display name
+    '',
+    0,
+    '0d5a0437c397f6cbfaf23acc293bf022',
+    0,
+    0,
+    1,
+    0,
+    strftime('%s', 'now'),
+    strftime('%s', 'now')
+);</code></pre></figure>
+<p>Check that it worked:</p>
+<figure class="code" data-lang="sql"><pre><code>select * from user;</code></pre></figure>
+<figure class="shot"><img src="/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/1766312586960-8dfc1e73-f585-4199-ba40-1d7bacffc5a2.webp" alt="The new account in the user table" loading="lazy" width="1114" height="504" decoding="async"></figure>
+<p>Careful: even after the account exists in the <code>user</code> table, you still cannot log in. For security, kodbox uses a different salt for every user, so a salt has to be added to the database as well.</p>
+
+<h3 id="en-view-userid">Finding the userid</h3>
+<figure class="code" data-lang="sql"><pre><code>select * from user;</code></pre></figure>
+<p>Note that the row for the new <code>add_user_test</code> account has userid 5, but there is no row for 5 in <code>user_meta</code>. It has to be added.</p>
+<figure class="shot"><img src="/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/1766312788777-6260c46b-b9a6-416c-b171-6b200f2e5226.webp" alt="Checking the new user's userid" loading="lazy" width="1128" height="268" decoding="async"></figure>
+
+<h3 id="en-add-user-meta">Adding the user_meta rows</h3>
+<figure class="code" data-lang="sql"><pre><code>INSERT INTO "user_meta" ("userID", "key", "value", "createTime", "modifyTime") VALUES
+(5, 'passwordSalt', 'KKKKKkkkkk', 1766312053, 1766312053),
+(5, 'ioDriver', '', 1766312053, 1766312053);</code></pre></figure>
+<p>Added successfully:</p>
+<figure class="shot"><img src="/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/1766312922599-a19087d9-ad7e-4631-a468-4f1cf08ac8f2.webp" alt="The new user_meta rows" loading="lazy" width="882" height="256" decoding="async"></figure>
+
+<h3 id="en-reset-password">Recomputing the password</h3>
+<p>Now the password has to be hashed again with the new salt, <code>KKKKKkkkkk</code>.</p>
+<figure class="code" data-lang="text"><pre><code>f031efba79034dc9f9342efb9e5c5de9</code></pre></figure>
+<figure class="shot"><img src="/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/1766313457793-40ac54c2-d825-4b64-b532-7ed94f66dd95.webp" alt="Recomputing the password MD5" loading="lazy" width="1626" height="1198" decoding="async"></figure>
+<p>Update the password for <code>add_user_test</code>:</p>
+<figure class="code" data-lang="sql"><pre><code>update user set password='f031efba79034dc9f9342efb9e5c5de9' where name='add_user_test';</code></pre></figure>
+<figure class="shot"><img src="/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/1766313138443-23dd3a52-2de8-482c-bce7-ac69ce132034.webp" alt="Updating the new user's password" loading="lazy" width="1042" height="280" decoding="async"></figure>
+<p>After the change, remember to commit.</p>
+<p>Then log in successfully:</p>
+<figure class="shot"><img src="/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/1766313195108-83ffe5b0-33b9-42e6-9496-5c66457426ea.webp" alt="Logging in with the new account" loading="lazy" width="1988" height="1180" decoding="async"></figure>
+<p>With administrator permissions:</p>
+<figure class="shot"><img src="/2025/12/21/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/kodbox%E4%BF%AE%E6%94%B9%E5%AF%86%E7%A0%81/image-20251221185447497.webp" alt="The new account has administrator permissions" loading="lazy" width="1720" height="1386" decoding="async"></figure></div>
+    </div>
+    <aside class="toc-col">
+      <nav class="toc" aria-label="本页目录 / On this page"><p class="toc-k">On this page</p>
+  <ol><li class="lvl-2"><a href="#en-change-password">Changing the admin password</a></li>
+<li class="lvl-3"><a href="#en-salt-location">Where the salt lives</a></li>
+<li class="lvl-3"><a href="#en-update-password">Updating the admin password</a></li>
+<li class="lvl-2"><a href="#en-add-admin">Adding an administrator account</a></li>
+<li class="lvl-3"><a href="#en-view-userid">Finding the userid</a></li>
+<li class="lvl-3"><a href="#en-add-user-meta">Adding the user_meta rows</a></li>
+<li class="lvl-3"><a href="#en-reset-password">Recomputing the password</a></li></ol></nav>
+    </aside>
+  </div>
+  <nav class="pager" aria-label="文章导航 / Post navigation">
+    <a class="pager-link older" href="/en/2025/12/07/mac%E5%BE%AE%E8%B0%83llm/">
+  <span class="pager-label"><span class="zh-only">较早一篇</span><span class="en-only">Older</span></span>
+  <span class="pager-title"><span class="zh-only">0 基础 Mac 微调 LLM</span><span class="en-only">Fine-tuning an LLM on a Mac from Zero</span></span>
+</a>
+    <span class="pager-empty"></span>
+  </nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>© 2026 key10000</span>
+      <nav aria-label="页脚 / Footer">
+        <a href="/en/archives/"><span class="zh-only">文章</span><span class="en-only">Writing</span></a>
+        <a href="/en/about/"><span class="zh-only">关于</span><span class="en-only">About</span></a>
+        <a href="https://github.com/key10000" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+<dialog id="lightbox" aria-label="图片预览 / Image preview">
+  <button type="button" class="lb-close" aria-label="关闭 / Close">×</button>
+  <img alt="">
+</dialog>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

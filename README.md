@@ -6,7 +6,7 @@
 
 Research on AI-enhanced red team attack and defense.
 
-个人博客：<https://key10000.github.io>
+个人博客：<https://key10000.github.io> · English: <https://key10000.github.io/en/>
 
 ![key10000](images/og.png)
 

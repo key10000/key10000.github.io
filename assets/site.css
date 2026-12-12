@@ -42,7 +42,7 @@ body{
   padding-right:env(safe-area-inset-right,0px);
   min-height:100vh;
 }
-img,video,canvas{max-width:100%;display:block}
+img,video,canvas{max-width:100%;height:auto;display:block}
 a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1.5px;text-decoration-color:color-mix(in srgb,currentColor 32%,transparent)}
 a:hover{color:var(--accent);text-decoration-color:currentColor}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
@@ -84,10 +84,10 @@ hr{border:0;border-top:1px solid var(--line)}
 .top nav a.ico{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;color:var(--muted)}
 .top nav a.ico:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.lang button{font:600 13px/1 var(--sans);color:var(--muted);background:transparent;border:0;padding:7px 11px;cursor:pointer}
-.lang button[aria-pressed="true"]{background:var(--ink);color:var(--wall)}
-.lang button:hover{color:var(--ink)}
-.lang button[aria-pressed="true"]:hover{color:var(--wall)}
+.lang a{font:600 13px/1 var(--sans);color:var(--muted);background:transparent;border:0;padding:7px 11px;text-decoration:none;display:inline-block}
+.lang a.on{background:var(--ink);color:var(--wall)}
+.lang a:hover{color:var(--ink)}
+.lang a.on:hover{color:var(--wall)}
 
 /* ---------- home hero ---------- */
 .hero{padding-block:clamp(56px,11vh,128px) 0;display:flex;flex-direction:column;gap:clamp(36px,6vh,64px)}

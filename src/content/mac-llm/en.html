@@ -29,7 +29,7 @@ git xet install
 // this downloads the unquantized model
 // model files are large, be patient
 git clone https://hf-mirror.com/deepseek-ai/deepseek-coder-1.3b-base</code></pre></figure>
-<figure class="shot"><img src="./assets/1764737003379-fca91ede-0153-43f6-b999-018874abf66e.png" alt="Terminal output while downloading the model" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/1764737003379-fca91ede-0153-43f6-b999-018874abf66e.webp" alt="Terminal output while downloading the model" loading="lazy"></figure>
 
 <h2 id="en-frameworks">Common machine-learning frameworks</h2>
 <p>I asked DeepSeek to put together an overview of common machine-learning frameworks, for reference only.</p>
@@ -57,7 +57,7 @@ pip install mlx</code></pre></figure>
 <figure class="code" data-lang="bash"><pre><code># for LLM work, mlx-lm is recommended
 pip install mlx-lm -i https://mirrors.aliyun.com/pypi/simple/
 # the Aliyun mirror speeds up downloads considerably in mainland China</code></pre></figure>
-<figure class="shot"><img src="./assets/1764739003023-54fe65d1-b537-4184-a3ea-c1e60e361cf0.png" alt="mlx-lm installed successfully" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/1764739003023-54fe65d1-b537-4184-a3ea-c1e60e361cf0.webp" alt="mlx-lm installed successfully" loading="lazy"></figure>
 
 <h2 id="en-conversion">Converting the model format</h2>
 <p>When you download a pretrained model from Hugging Face (Llama, Mistral, and so on), it is usually stored in PyTorch (<code>.pth</code> or <code>.bin</code>) or Safetensors format. For best performance, MLX uses its own model format.</p>
@@ -73,7 +73,7 @@ pip install mlx-lm -i https://mirrors.aliyun.com/pypi/simple/
 
 <h3 id="en-convert-problem">Problems encountered during conversion</h3>
 <h4 id="en-no-safetensors"><code>No safetensors found in {model_path}</code></h4>
-<figure class="shot"><img src="./assets/image-20251207185107547.png" alt="The No safetensors found error" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/image-20251207185107547.webp" alt="The No safetensors found error" loading="lazy"></figure>
 <h4 id="en-reason">Cause</h4>
 <p><code>mlx_lm.convert</code> is designed to look for <code>.safetensors</code> files <strong>first</strong>. If the directory you pass (for example <code>./deepseek-coder-1.3b-base</code>) does not contain that format, it fails immediately instead of recognizing or converting <code>.bin</code> files.</p>
 <div class="table-wrap">
@@ -104,13 +104,13 @@ model.save_pretrained(model_path, safe_serialization=True)
 
 print(f"Done! safetensors saved to: {model_path}")</code></pre></figure>
 <p>The source directory now contains <code>.safetensors</code> files, so the conversion command can be rerun.</p>
-<figure class="shot"><img src="./assets/1764740231237-a0e58009-73b9-4b75-8d14-53f2a9ef47dd.png" alt="Rerunning the model conversion" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/1764740231237-a0e58009-73b9-4b75-8d14-53f2a9ef47dd.webp" alt="Rerunning the model conversion" loading="lazy"></figure>
 <p>Run the format conversion again — done.</p>
-<figure class="shot"><img src="./assets/1764740377733-ca2854f6-047e-4412-b07e-c433d371e0a7.png" alt="Conversion finished" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/1764740377733-ca2854f6-047e-4412-b07e-c433d371e0a7.webp" alt="Conversion finished" loading="lazy"></figure>
 
 <h3 id="en-same-format">Why both conversions end up as .safetensors</h3>
 <p>At this point I noticed that after two conversions, the output format is <code>.safetensors</code> both times.</p>
-<figure class="shot"><img src="./assets/1764742232175-beba082d-b508-41c7-8654-54af29028326.png" alt="The converted .safetensors files" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/1764742232175-beba082d-b508-41c7-8654-54af29028326.webp" alt="The converted .safetensors files" loading="lazy"></figure>
 <h4 id="en-reason-2">Cause</h4>
 <p>The <code>.safetensors</code> files produced by <code>mlx_lm.convert</code> really are the final, correct, MLX-optimized format. It is not a plain copy: an important “format conversion” happens in the background.</p>
 <p><strong>The core conversion:</strong> PyTorch (or any other framework's) weight tensor layout is rewritten into a layout that matches Apple silicon and MLX memory management, then saved as an <strong>MLX-optimized .safetensors file</strong>.</p>
@@ -140,24 +140,24 @@ print(f"Done! safetensors saved to: {model_path}")</code></pre></figure>
 <h2 id="en-test-model">Testing whether the model works</h2>
 <p>The download and conversion on macOS are done. Before thinking about fine-tuning, I needed to check that the model runs.</p>
 <figure class="code" data-lang="bash"><pre><code>mlx_lm.chat --model ./deepseek-coder-1.3b-mlx</code></pre></figure>
-<figure class="shot"><img src="./assets/image-20251207190449863.png" alt="Error about the missing chat_template" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/image-20251207190449863.webp" alt="Error about the missing chat_template" loading="lazy"></figure>
 <p>A new error appeared. After some reading I found that it happens because the DeepSeek-Coder model does not define a <code>chat_template</code>, which <code>mlx_lm.chat</code> needs to format the conversation.</p>
 <p>In other words: the tokenizer of DeepSeek-Coder is missing the required chat-template configuration.</p>
 <p>Under the hood, <code>mlx_lm.chat</code> calls <code>tokenizer.apply_chat_template()</code> to turn chat messages (such as “hello”) into a format the model was trained on. That conversion depends on a predefined “chat template.” DeepSeek-Coder is a base model focused on code generation, and its official original release has no template designed for chat, so the chat feature cannot be used directly.</p>
 <p>It is like opening an interactive program in a text editor that can only compile: the editor itself cannot run interactive programs, so it errors out.</p>
 <p>So I first ran a simple test in non-chat mode (you could also write a script).</p>
 <figure class="code" data-lang="bash"><pre><code>mlx_lm.generate --model ./deepseek-coder-1.3b-mlx --prompt "hello"</code></pre></figure>
-<figure class="shot"><img src="./assets/1764741326432-39dc90cb-2801-4b07-b18f-c62d5d647168.png" alt="Model generation test output" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/1764741326432-39dc90cb-2801-4b07-b18f-c62d5d647168.webp" alt="Model generation test output" loading="lazy"></figure>
 
 <h2 id="en-lora">LoRA fine-tuning</h2>
 <figure class="code" data-lang="bash"><pre><code># the dataset lives in ./data
 mlx_lm.lora --model ./deepseek-coder-1.3b-mlx --data ./data --iters 1000 --train</code></pre></figure>
-<figure class="shot"><img src="./assets/image-20251207191258615.png" alt="LoRA training log" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/image-20251207191258615.webp" alt="LoRA training log" loading="lazy"></figure>
 <p>There is a lot of error output here. I was in a hurry to test and grabbed an old dataset without checking text lengths, so individual samples exceeded the token limit of this small model and triggered errors. They did not stop the fine-tuning pipeline from running, so I let it continue.</p>
 <p>After 1000 iterations, the training loss dropped to 0.570, but validation loss stayed high — severe overfitting.</p>
-<figure class="shot"><img src="./assets/1764752259426-79dd3a87-1a21-4e65-a7c3-583f387f2111.png" alt="Training loss and validation loss" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/1764752259426-79dd3a87-1a21-4e65-a7c3-583f387f2111.webp" alt="Training loss and validation loss" loading="lazy"></figure>
 <p>Adapter weights are saved automatically every 100 iterations. You can pick the checkpoint whose loss looked best and fuse that one.</p>
-<figure class="shot"><img src="./assets/1764753215356-2ed438fb-8a4e-40c0-a713-1a7c3e336b2d.png" alt="Adapter files saved every 100 iterations" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/1764753215356-2ed438fb-8a4e-40c0-a713-1a7c3e336b2d.webp" alt="Adapter files saved every 100 iterations" loading="lazy"></figure>
 
 <h2 id="en-fuse">Fusing</h2>
 <p>Fusing the LoRA adapter with the MLX-LM framework:</p>
@@ -240,11 +240,11 @@ After fusing:
     <ul><li>the fused model needs an extra copy on disk.</li></ul>
   </li>
 </ol>
-<figure class="shot"><img src="./assets/image-20251207192646684.png" alt="Fusing command output" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/image-20251207192646684.webp" alt="Fusing command output" loading="lazy"></figure>
 
 <h2 id="en-fused-result">Results after fusing</h2>
-<figure class="shot"><img src="./assets/image-20251207192914978.png" alt="First test of the fused model" loading="lazy"></figure>
-<figure class="shot"><img src="./assets/image-20251207192741921.png" alt="Second test of the fused model" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/image-20251207192914978.webp" alt="First test of the fused model" loading="lazy"></figure>
+<figure class="shot"><img src="./assets/image-20251207192741921.webp" alt="Second test of the fused model" loading="lazy"></figure>
 
 <h2 id="en-reflection">Review and reflection</h2>
 <p>This experiment was less about optimizing results than about validating a pipeline. The whole run was unexpectedly smooth — installing the environment, converting the model, preparing data, starting training; none of the steps was especially painful.</p>

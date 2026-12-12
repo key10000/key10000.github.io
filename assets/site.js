@@ -5,21 +5,12 @@
   const finePointer = matchMedia('(pointer: fine)').matches;
   const isEn = () => root.lang === 'en';
 
-  /* ---------------- language ---------------- */
-  const langButtons = [...document.querySelectorAll('.lang button')];
-
-  function setLang(l, save) {
-    root.lang = l === 'en' ? 'en' : 'zh-CN';
-    langButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.l === l)));
-    const body = document.body;
-    if (body && body.dataset.titleZh) {
-      document.title = l === 'en' ? body.dataset.titleEn : body.dataset.titleZh;
-    }
-    if (save) {
-      try { localStorage.setItem('lang', l); } catch (e) { /* ignore */ }
-    }
-    window.dispatchEvent(new Event('langchange'));
-  }
+  /* ---------------- language links ---------------- */
+  document.querySelectorAll('.lang a[data-lang]').forEach((a) => {
+    a.addEventListener('click', () => {
+      try { localStorage.setItem('lang', a.dataset.lang); } catch (e) { /* ignore */ }
+    });
+  });
 
   const visibleState = () => document.querySelector('.state ' + (isEn() ? '.en-only' : '.zh-only'));
 
@@ -83,13 +74,6 @@
       })(t0);
     };
   })();
-
-  window.addEventListener('langchange', () => scramble(visibleState(), 700));
-
-  langButtons.forEach((b) => {
-    b.addEventListener('click', () => setLang(b.dataset.l, true));
-  });
-  setLang(root.lang === 'en' ? 'en' : 'zh', false);
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => scramble(visibleState(), 1100));

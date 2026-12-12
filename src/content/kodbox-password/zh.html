@@ -6,12 +6,12 @@
 <p>salt 的位置在 <code>user_meta</code> 表中。如果碰到其他类型的数据库，应该也是相同的表（这里我没有去测）。</p>
 <figure class="code" data-lang="bash"><pre><code>sqlite3 xxxxxxxxxxxx.php
 .tables</code></pre></figure>
-<figure class="shot"><img src="./kodbox修改密码/1766310888394-b0f61fcd-2c72-47a7-834c-132ab3db8a74.png" alt="打开 SQLite 数据库并列出表" loading="lazy"></figure>
+<figure class="shot"><img src="./kodbox修改密码/1766310888394-b0f61fcd-2c72-47a7-834c-132ab3db8a74.webp" alt="打开 SQLite 数据库并列出表" loading="lazy"></figure>
 <figure class="code" data-lang="sql"><pre><code>select * from user_meta;</code></pre></figure>
-<figure class="shot"><img src="./kodbox修改密码/1766310796140-da91426a-a410-4439-9908-d412ef17eb3b.png" alt="user_meta 表内容" loading="lazy"></figure>
+<figure class="shot"><img src="./kodbox修改密码/1766310796140-da91426a-a410-4439-9908-d412ef17eb3b.webp" alt="user_meta 表内容" loading="lazy"></figure>
 <p>拿到 salt 之后，去 cmd5 加密一下 <code>123456</code>。</p>
 <figure class="code" data-lang="text"><pre><code>0d5a0437c397f6cbfaf23acc293bf022</code></pre></figure>
-<figure class="shot"><img src="./kodbox修改密码/1766311161654-98d62262-3dc2-4c94-ab4f-5379a24fcfa5.png" alt="使用 salt 计算新密码的 MD5" loading="lazy"></figure>
+<figure class="shot"><img src="./kodbox修改密码/1766311161654-98d62262-3dc2-4c94-ab4f-5379a24fcfa5.webp" alt="使用 salt 计算新密码的 MD5" loading="lazy"></figure>
 
 <h3 id="update-password">更新管理员密码</h3>
 <p>然后更新 admin 密码即可。</p>
@@ -20,7 +20,7 @@
 <ul>
   <li>管理员有时候可能不是 admin；一般都是 <code>user</code> 表中第一列 userid 为 1（第一个创建的用户）的是系统管理员，第三列是管理员选项。</li>
 </ul>
-<figure class="shot"><img src="./kodbox修改密码/1766313973631-e14c9398-783e-470c-906e-e8ae56b735fb.png" alt="user 表中的管理员账户" loading="lazy"></figure>
+<figure class="shot"><img src="./kodbox修改密码/1766313973631-e14c9398-783e-470c-906e-e8ae56b735fb.webp" alt="user 表中的管理员账户" loading="lazy"></figure>
 <ul>
   <li><code>user_meta</code> 表第二列是 userid，对应 <code>user</code> 表的第一列，由系统自动添加，无法自定义。所以寻找 salt 时不要选错。</li>
 </ul>
@@ -47,30 +47,30 @@
 );</code></pre></figure>
 <p>查询是否成功：</p>
 <figure class="code" data-lang="sql"><pre><code>select * from user;</code></pre></figure>
-<figure class="shot"><img src="./kodbox修改密码/1766312586960-8dfc1e73-f585-4199-ba40-1d7bacffc5a2.png" alt="user 表中新增的账户" loading="lazy"></figure>
+<figure class="shot"><img src="./kodbox修改密码/1766312586960-8dfc1e73-f585-4199-ba40-1d7bacffc5a2.webp" alt="user 表中新增的账户" loading="lazy"></figure>
 <p>但是注意：即便 <code>user</code> 表中已经有了添加后的账户，此时还不能登录。因为 kodbox 出于安全性考虑，每个用户的密码使用的 salt 都不一样，所以我们还需要在数据库中添加一个 salt。</p>
 
 <h3 id="view-userid">查看 userid</h3>
 <figure class="code" data-lang="sql"><pre><code>select * from user;</code></pre></figure>
 <p>注意看，刚才添加的 <code>add_user_test</code> 用户前的序号（也就是 userid）是 5，可下面的 <code>user_meta</code> 表中是没有 5 的，所以要在这里加一个。</p>
-<figure class="shot"><img src="./kodbox修改密码/1766312788777-6260c46b-b9a6-416c-b171-6b200f2e5226.png" alt="查看新用户的 userid" loading="lazy"></figure>
+<figure class="shot"><img src="./kodbox修改密码/1766312788777-6260c46b-b9a6-416c-b171-6b200f2e5226.webp" alt="查看新用户的 userid" loading="lazy"></figure>
 
 <h3 id="add-user-meta">添加 user_meta 信息</h3>
 <figure class="code" data-lang="sql"><pre><code>INSERT INTO "user_meta" ("userID", "key", "value", "createTime", "modifyTime") VALUES
 (5, 'passwordSalt', 'KKKKKkkkkk', 1766312053, 1766312053),
 (5, 'ioDriver', '', 1766312053, 1766312053);</code></pre></figure>
 <p>添加成功：</p>
-<figure class="shot"><img src="./kodbox修改密码/1766312922599-a19087d9-ad7e-4631-a468-4f1cf08ac8f2.png" alt="新增 user_meta 记录" loading="lazy"></figure>
+<figure class="shot"><img src="./kodbox修改密码/1766312922599-a19087d9-ad7e-4631-a468-4f1cf08ac8f2.webp" alt="新增 user_meta 记录" loading="lazy"></figure>
 
 <h3 id="reset-password">重新修改密码</h3>
 <p>此时需要使用 <code>KKKKKkkkkk</code> 这个 salt 重新加密一个密码。</p>
 <figure class="code" data-lang="text"><pre><code>f031efba79034dc9f9342efb9e5c5de9</code></pre></figure>
-<figure class="shot"><img src="./kodbox修改密码/1766313457793-40ac54c2-d825-4b64-b532-7ed94f66dd95.png" alt="重新计算密码 MD5" loading="lazy"></figure>
+<figure class="shot"><img src="./kodbox修改密码/1766313457793-40ac54c2-d825-4b64-b532-7ed94f66dd95.webp" alt="重新计算密码 MD5" loading="lazy"></figure>
 <p>更新 <code>add_user_test</code> 的密码：</p>
 <figure class="code" data-lang="sql"><pre><code>update user set password='f031efba79034dc9f9342efb9e5c5de9' where name='add_user_test';</code></pre></figure>
-<figure class="shot"><img src="./kodbox修改密码/1766313138443-23dd3a52-2de8-482c-bce7-ac69ce132034.png" alt="更新新用户密码" loading="lazy"></figure>
+<figure class="shot"><img src="./kodbox修改密码/1766313138443-23dd3a52-2de8-482c-bce7-ac69ce132034.webp" alt="更新新用户密码" loading="lazy"></figure>
 <p>修改完成后，记得 commit。</p>
 <p>即可成功登录：</p>
-<figure class="shot"><img src="./kodbox修改密码/1766313195108-83ffe5b0-33b9-42e6-9496-5c66457426ea.png" alt="使用新账户成功登录" loading="lazy"></figure>
+<figure class="shot"><img src="./kodbox修改密码/1766313195108-83ffe5b0-33b9-42e6-9496-5c66457426ea.webp" alt="使用新账户成功登录" loading="lazy"></figure>
 <p>拥有管理员权限：</p>
-<figure class="shot"><img src="./kodbox修改密码/image-20251221185447497.png" alt="新账户拥有管理员权限" loading="lazy"></figure>
+<figure class="shot"><img src="./kodbox修改密码/image-20251221185447497.webp" alt="新账户拥有管理员权限" loading="lazy"></figure>

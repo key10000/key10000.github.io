@@ -45,6 +45,54 @@ const stripTags = (s = '') =>
 
 const fmtDate = (iso) => iso.slice(0, 10).replaceAll('-', '.');
 
+const jsonLdScript = (obj) =>
+  `<script type="application/ld+json">${JSON.stringify(obj).replaceAll('<', '\\u003c')}</script>`;
+
+const pngSize = (file) => {
+  try {
+    const b = fs.readFileSync(file);
+    if (b.length > 24 && b[0] === 0x89 && b.toString('ascii', 1, 4) === 'PNG') {
+      return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+    }
+  } catch (e) {
+    // ignore unreadable files
+  }
+  return null;
+};
+
+// Add width/height (from the actual PNG) and async decoding so screenshots
+// do not shift the layout while loading.
+function withImageAttrs(html, postUrl) {
+  const pageDir = path.join(root, decodeURIComponent(postUrl).replace(/^\/+/, ''));
+  return html.replace(/<img\b([^>]*?)\/?>/g, (tag, attrs) => {
+    if (/\bwidth="\d+"/.test(attrs) && /\bheight="\d+"/.test(attrs)) return tag;
+    const m = attrs.match(/\bsrc="([^"]+)"/);
+    if (!m || m[1].startsWith('http') || m[1].startsWith('data:')) return tag;
+    let src;
+    try {
+      src = decodeURIComponent(m[1]);
+    } catch (e) {
+      return tag;
+    }
+    // English pages live under /en/...; point their images at the original
+    // (Chinese) asset folder instead of duplicating the files.
+    if (src.startsWith('./')) {
+      const absolute = encodeURI(postUrl + src.slice(2));
+      attrs = attrs.replace(m[0], `src="${esc(absolute)}"`);
+    }
+    const abs = src.startsWith('/')
+      ? path.join(root, src.replace(/^\/+/, ''))
+      : path.resolve(pageDir, src);
+    const size =
+      pngSize(abs) ||
+      (abs.toLowerCase().endsWith('.webp') ? pngSize(abs.slice(0, -5) + '.png') : null);
+    let out = attrs;
+    if (size) out += ` width="${size.width}" height="${size.height}"`;
+    if (!/\bdecoding=/.test(out)) out += ' decoding="async"';
+    return `<img${out}>`;
+  });
+}
+
 const readingMinutes = (html, lang) => {
   const text = stripTags(html);
   if (!text) return 1;
@@ -75,42 +123,51 @@ const tocList = (headings, label) => {
   <ol>${items}</ol>`;
 };
 
-const tocHtml = (zhHeadings, enHeadings) => {
-  if (!zhHeadings.length && !enHeadings.length) return '';
-  return `<nav class="toc" aria-label="本页目录 / On this page">
-  <div class="zh-only">${tocList(zhHeadings, '本页目录')}</div>
-  <div class="en-only">${tocList(enHeadings, 'On this page')}</div>
-</nav>`;
+const tocHtml = (headings, lang) => {
+  if (!headings.length) return '';
+  const label = lang === 'en' ? 'On this page' : '本页目录';
+  return `<nav class="toc" aria-label="本页目录 / On this page">${tocList(headings, label)}</nav>`;
 };
 
-const LANG_EARLY = `try{var s=localStorage.getItem('lang');var n=(navigator.language||'zh').toLowerCase();var l=s||(n.indexOf('zh')===0?'zh':'en');if(l==='en')document.documentElement.lang='en';}catch(e){}`;
 
 const GITHUB_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>`;
 
 const ARROW_ICON = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12h13M13 6l6 6-6 6"/></svg>`;
 
-function header() {
+const postUrl = (post, lang) => (lang === 'en' ? '/en' + post.url : post.url);
+
+function header(lang, currentPath, altPath) {
+  const home = lang === 'en' ? '/en/' : '/';
+  const archives = lang === 'en' ? '/en/archives/' : '/archives/';
+  const about = lang === 'en' ? '/en/about/' : '/about/';
+  const zhHref = esc(encodeURI(lang === 'zh' ? currentPath : altPath));
+  const enHref = esc(encodeURI(lang === 'en' ? currentPath : altPath));
+  const switcher = !altPath
+    ? ''
+    : lang === 'zh'
+      ? `<a class="on" href="${zhHref}" data-lang="zh" aria-current="true">中</a><a href="${enHref}" hreflang="en" data-lang="en">EN</a>`
+      : `<a href="${zhHref}" hreflang="zh-CN" data-lang="zh">中</a><a class="on" href="${enHref}" data-lang="en" aria-current="true">EN</a>`;
   return `<header class="top wrap">
-  <a class="mark" href="/">key10000</a>
+  <a class="mark" href="${home}">key10000</a>
   <nav aria-label="主导航 / Main">
-    <a href="/archives/"><span class="zh-only">文章</span><span class="en-only">Writing</span></a>
-    <a href="/about/"><span class="zh-only">关于</span><span class="en-only">About</span></a>
+    <a href="${archives}"><span class="zh-only">文章</span><span class="en-only">Writing</span></a>
+    <a href="${about}"><span class="zh-only">关于</span><span class="en-only">About</span></a>
     <a class="ico" href="${site.github}" target="_blank" rel="noopener" aria-label="GitHub">${GITHUB_ICON}</a>
-    <span class="lang" role="group" aria-label="语言 / Language">
-      <button type="button" data-l="zh" aria-pressed="true">中</button><button type="button" data-l="en" aria-pressed="false">EN</button>
-    </span>
+    <span class="lang" role="group" aria-label="语言 / Language">${switcher}</span>
   </nav>
 </header>`;
 }
 
-function footer() {
+function footer(lang) {
+  const archives = lang === 'en' ? '/en/archives/' : '/archives/';
+  const about = lang === 'en' ? '/en/about/' : '/about/';
   return `<footer class="foot">
   <div class="wrap">
     <div class="foot-in">
       <span>© 2026 key10000</span>
       <nav aria-label="页脚 / Footer">
-        <a href="/archives/"><span class="zh-only">文章</span><span class="en-only">Writing</span></a>
-        <a href="/about/"><span class="zh-only">关于</span><span class="en-only">About</span></a>
+        <a href="${archives}"><span class="zh-only">文章</span><span class="en-only">Writing</span></a>
+        <a href="${about}"><span class="zh-only">关于</span><span class="en-only">About</span></a>
         <a href="${site.github}" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
@@ -123,42 +180,87 @@ const lightbox = `<dialog id="lightbox" aria-label="图片预览 / Image preview
   <img alt="">
 </dialog>`;
 
-function layout({ pageTitleZh, pageTitleEn, descZh, descEn, canonicalPath, bodyClass = '', content }) {
+// On Chinese pages, send visitors whose browser/preference is English to the
+// matching English URL. Crawlers are excluded; hreflang handles indexing.
+const redirectToEnglish = (altPath) =>
+  `try{var p=localStorage.getItem('lang');var n=(navigator.language||'zh').toLowerCase();var b=/bot|crawl|spider|slurp|bingpreview|google-inspectiontool|headless|lighthouse/i.test(navigator.userAgent||'');if(!b&&(p==='en'||(!p&&n.indexOf('zh')!==0)))location.replace(${JSON.stringify(altPath)});}catch(e){}`;
+
+function layout({
+  lang = 'zh',
+  pageTitleZh,
+  pageTitleEn,
+  descZh,
+  descEn,
+  canonicalPath,
+  altPath = '',
+  bodyClass = '',
+  content,
+  ogType = 'website',
+  robots = 'index,follow,max-image-preview:large',
+  extraHead = '',
+  jsonLd = '',
+}) {
+  const htmlLang = lang === 'en' ? 'en' : 'zh-CN';
   const canonical = site.url + encodeURI(canonicalPath);
-  const title = pageTitleZh;
+  const altCanonical = altPath ? site.url + encodeURI(altPath) : '';
+  const zhCanonical = lang === 'zh' ? canonical : altCanonical;
+  const enCanonical = lang === 'en' ? canonical : altCanonical;
+  const title = lang === 'en' ? pageTitleEn : pageTitleZh;
+  const desc = lang === 'en' ? descEn : descZh;
+  const ogAlt =
+    lang === 'en'
+      ? 'key10000 — Red teaming · Vulnerability research · LLM-driven offense'
+      : 'key10000 — 红队 · 漏洞挖掘 · LLM 自动化渗透';
+  const hreflang = altPath
+    ? `<link rel="alternate" hreflang="zh-CN" href="${esc(zhCanonical)}">
+<link rel="alternate" hreflang="en" href="${esc(enCanonical)}">
+<link rel="alternate" hreflang="x-default" href="${esc(zhCanonical)}">`
+    : '';
+  const redirect = lang === 'zh' && altPath ? `<script>${redirectToEnglish(altPath)}</script>` : '';
   return `<!doctype html>
-<html lang="zh-CN">
+<html lang="${htmlLang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(descZh)}">
+<meta name="description" content="${esc(desc)}">
+<meta name="robots" content="${robots}">
+<meta name="author" content="key10000">
 <link rel="canonical" href="${esc(canonical)}">
-<meta property="og:type" content="website">
+${hreflang}
+<meta property="og:type" content="${ogType}">
 <meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(descZh)}">
+<meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(canonical)}">
 <meta property="og:site_name" content="${site.name}">
-<meta property="og:locale" content="zh_CN">
+<meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'zh_CN'}">
+<meta property="og:locale:alternate" content="${lang === 'en' ? 'zh_CN' : 'en_US'}">
 <meta property="og:image" content="${site.url}/images/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="key10000 — 红队 · 漏洞挖掘 · LLM 自动化渗透">
+<meta property="og:image:alt" content="${esc(ogAlt)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${site.url}/images/og.png">
+<meta name="theme-color" content="#ECEDEE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
+${extraHead}
+${jsonLd}
 <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/images/icon-180.png">
 <link rel="stylesheet" href="/assets/site.css">
-<script>${LANG_EARLY}</script>
+${redirect}
 </head>
-<body class="${bodyClass}" data-title-zh="${esc(pageTitleZh)}" data-title-en="${esc(pageTitleEn)}">
+<body class="${bodyClass}">
 <a class="skip" href="#main"><span class="zh-only">跳到主内容</span><span class="en-only">Skip to content</span></a>
 <div class="fx" aria-hidden="true"></div>
-${header()}
+${header(lang, canonicalPath, altPath)}
 <main id="main" class="wrap">
 ${content}
 </main>
-${footer()}
+${footer(lang)}
 ${lightbox}
 <script src="/assets/site.js" defer></script>
 </body>
@@ -166,11 +268,11 @@ ${lightbox}
 `;
 }
 
-const postRows = (list) =>
+const postRows = (list, lang) =>
   list
     .map(
       (p) => `<li class="post-item">
-  <a class="post-row" href="${p.url}">
+  <a class="post-row" href="${esc(encodeURI(postUrl(p, lang)))}">
     <time datetime="${p.date}">${fmtDate(p.date)}</time>
     <span class="pr-title"><span class="zh-only">${esc(p.title.zh)}</span><span class="en-only">${esc(p.title.en)}</span></span>
     <span class="pr-sum"><span class="zh-only">${esc(p.summary.zh)}</span><span class="en-only">${esc(p.summary.en)}</span></span>
@@ -180,8 +282,9 @@ const postRows = (list) =>
     )
     .join('\n');
 
-function homePage() {
+function homePage(lang) {
   const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date));
+  const archiveHref = lang === 'en' ? '/en/archives/' : '/archives/';
   const content = `<nav class="spy" aria-label="页面位置 / Sections">
   <a href="#top" aria-label="顶部 / Top"></a>
   <a href="#writing" aria-label="文章 / Writing"></a>
@@ -222,9 +325,9 @@ function homePage() {
     <p><span class="zh-only">${sorted.length} 篇 · 2025 至今</span><span class="en-only">${sorted.length} posts · since 2025</span></p>
   </div>
   <ul class="post-list">
-${postRows(sorted)}
+${postRows(sorted, lang)}
   </ul>
-  <p class="more"><a href="/archives/"><span class="zh-only">查看全部文章</span><span class="en-only">All writing</span> <span class="arrow">→</span></a></p>
+  <p class="more"><a href="${archiveHref}"><span class="zh-only">查看全部文章</span><span class="en-only">All writing</span> <span class="arrow">→</span></a></p>
 </section>
 
 <section class="sec" id="about">
@@ -241,23 +344,46 @@ ${postRows(sorted)}
     </div>
     <dl class="links">
       <dt>GitHub</dt><dd><a href="${site.github}" target="_blank" rel="noopener">key10000 ${ARROW_ICON}</a></dd>
-      <dt><span class="zh-only">文章</span><span class="en-only">Writing</span></dt><dd><a href="/archives/"><span class="zh-only">全部文章</span><span class="en-only">All posts</span> ${ARROW_ICON}</a></dd>
+      <dt><span class="zh-only">文章</span><span class="en-only">Writing</span></dt><dd><a href="${archiveHref}"><span class="zh-only">全部文章</span><span class="en-only">All posts</span> ${ARROW_ICON}</a></dd>
     </dl>
   </div>
 </section>`;
 
   return layout({
+    lang,
     pageTitleZh: 'key10000 — 红队 · 漏洞挖掘 · LLM 自动化渗透',
     pageTitleEn: 'key10000 — Red teaming, vulnerability research, LLM-driven offense',
     descZh: site.description.zh,
     descEn: site.description.en,
-    canonicalPath: '/',
+    canonicalPath: lang === 'en' ? '/en/' : '/',
+    altPath: lang === 'en' ? '/' : '/en/',
     bodyClass: 'page-home',
+    jsonLd: jsonLdScript({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          '@id': `${site.url}/#website`,
+          url: site.url,
+          name: site.name,
+          description: site.description[lang],
+          inLanguage: lang === 'en' ? 'en' : 'zh-CN',
+          publisher: { '@id': `${site.url}/#person` },
+        },
+        {
+          '@type': 'Person',
+          '@id': `${site.url}/#person`,
+          name: site.name,
+          url: site.url,
+          sameAs: [site.github],
+        },
+      ],
+    }),
     content,
   });
 }
 
-function archivesPage() {
+function archivesPage(lang) {
   const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date));
   const years = [...new Set(sorted.map((p) => p.date.slice(0, 4)))];
   const groups = years
@@ -265,7 +391,7 @@ function archivesPage() {
       (year) => `<div class="year-group">
   <h2 class="year">${year}</h2>
   <ul class="post-list">
-${postRows(sorted.filter((p) => p.date.startsWith(year)))}
+${postRows(sorted.filter((p) => p.date.startsWith(year)), lang)}
   </ul>
 </div>`
     )
@@ -279,17 +405,33 @@ ${postRows(sorted.filter((p) => p.date.startsWith(year)))}
 ${groups}`;
 
   return layout({
+    lang,
     pageTitleZh: '文章归档 — key10000',
     pageTitleEn: 'Archive — key10000',
     descZh: 'key10000 的全部文章：红队、漏洞挖掘、LLM 自动化渗透。',
     descEn: 'All posts by key10000 on red teaming, vulnerability research, and LLM-driven offense.',
-    canonicalPath: '/archives/',
+    canonicalPath: lang === 'en' ? '/en/archives/' : '/archives/',
+    altPath: lang === 'en' ? '/archives/' : '/en/archives/',
     bodyClass: 'page-archives',
+    jsonLd: jsonLdScript({
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: lang === 'en' ? 'Archive — key10000' : '文章归档 — key10000',
+      url: `${site.url}${lang === 'en' ? '/en' : ''}/archives/`,
+      inLanguage: lang === 'en' ? 'en' : 'zh-CN',
+      isPartOf: { '@id': `${site.url}/#website` },
+      hasPart: sorted.map((p) => ({
+        '@type': 'BlogPosting',
+        headline: p.title[lang],
+        url: site.url + encodeURI(postUrl(p, lang)),
+        datePublished: p.date,
+      })),
+    }),
     content,
   });
 }
 
-function aboutPage() {
+function aboutPage(lang) {
   const content = `<section class="page-head">
   <p class="kicker"><span class="zh-only">关于</span><span class="en-only">About</span></p>
   <h1>key10000</h1>
@@ -317,23 +459,37 @@ function aboutPage() {
 </div>`;
 
   return layout({
+    lang,
     pageTitleZh: '关于 — key10000',
     pageTitleEn: 'About — key10000',
     descZh: '关于 key10000：红队、漏洞挖掘、LLM 自动化渗透。',
     descEn: 'About key10000: red teaming, vulnerability research, and LLM-driven offense.',
-    canonicalPath: '/about/',
+    canonicalPath: lang === 'en' ? '/en/about/' : '/about/',
+    altPath: lang === 'en' ? '/about/' : '/en/about/',
     bodyClass: 'page-about',
+    jsonLd: jsonLdScript({
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      '@id': `${site.url}/#person`,
+      name: site.name,
+      url: `${site.url}${lang === 'en' ? '/en' : ''}/about/`,
+      description: lang === 'en' ? 'Red teaming, vulnerability research, and LLM-driven offense.' : '红队、漏洞挖掘、LLM 自动化渗透。',
+      sameAs: [site.github],
+    }),
     content,
   });
 }
 
-function postPage(post, index, sorted) {
-  const zh = read(post.body.zh);
-  const en = read(post.body.en);
+function postPage(post, lang, index, sorted) {
+  const zh = withImageAttrs(read(post.body.zh), post.url);
+  const en = withImageAttrs(read(post.body.en), post.url);
+  const body = lang === 'en' ? en : zh;
+  const minutes = readingMinutes(body, lang);
+  const pathName = postUrl(post, lang);
+  const altPath = postUrl(post, lang === 'en' ? 'zh' : 'en');
+  const archiveHref = lang === 'en' ? '/en/archives/' : '/archives/';
   const newer = sorted[index - 1];
   const older = sorted[index + 1];
-  const zhMinutes = readingMinutes(zh, 'zh');
-  const enMinutes = readingMinutes(en, 'en');
 
   const pagerLink = (p, dir) => {
     if (!p) return '<span class="pager-empty"></span>';
@@ -341,7 +497,7 @@ function postPage(post, index, sorted) {
       dir === 'newer'
         ? '<span class="zh-only">较新一篇</span><span class="en-only">Newer</span>'
         : '<span class="zh-only">较早一篇</span><span class="en-only">Older</span>';
-    return `<a class="pager-link ${dir}" href="${p.url}">
+    return `<a class="pager-link ${dir}" href="${esc(encodeURI(postUrl(p, lang)))}">
   <span class="pager-label">${label}</span>
   <span class="pager-title"><span class="zh-only">${esc(p.title.zh)}</span><span class="en-only">${esc(p.title.en)}</span></span>
 </a>`;
@@ -350,27 +506,31 @@ function postPage(post, index, sorted) {
   const content = `<div class="progress" aria-hidden="true"></div>
 <article class="article">
   <header class="article-head">
-    <a class="back" href="/archives/">← <span class="zh-only">全部文章</span><span class="en-only">All writing</span></a>
+    <a class="back" href="${archiveHref}">← <span class="zh-only">全部文章</span><span class="en-only">All writing</span></a>
     <p class="kicker"><span class="zh-only">笔记</span><span class="en-only">Notes</span></p>
     <h1><span class="zh-only">${esc(post.title.zh)}</span><span class="en-only">${esc(post.title.en)}</span></h1>
     <p class="standfirst"><span class="zh-only">${esc(post.summary.zh)}</span><span class="en-only">${esc(post.summary.en)}</span></p>
     <div class="art-meta">
       <time datetime="${post.date}">${fmtDate(post.date)}</time>${
-        zh || en
+        body
           ? `
       <span aria-hidden="true">·</span>
-      <span class="zh-only">约 ${zhMinutes} 分钟</span><span class="en-only">${enMinutes} min read</span>`
+      <span>${lang === 'en' ? `${minutes} min read` : `约 ${minutes} 分钟`}</span>`
           : ''
       }
     </div>
   </header>
   <div class="article-wrap">
     <div class="prose">
-      <div class="zh-only">${zh || '<p class="empty-note">（这篇文章没有正文。）</p>'}</div>
-      <div class="en-only">${en || '<p class="empty-note">(This post has no body.)</p>'}</div>
+      <div class="${lang === 'en' ? 'en-only' : 'zh-only'}">${
+        body ||
+        (lang === 'en'
+          ? '<p class="empty-note">(This post has no body.)</p>'
+          : '<p class="empty-note">（这篇文章没有正文。）</p>')
+      }</div>
     </div>
     <aside class="toc-col">
-      ${tocHtml(headingsOf(zh), headingsOf(en))}
+      ${tocHtml(headingsOf(body), lang)}
     </aside>
   </div>
   <nav class="pager" aria-label="文章导航 / Post navigation">
@@ -379,13 +539,36 @@ function postPage(post, index, sorted) {
   </nav>
 </article>`;
 
+  const aboutUrl = `${site.url}${lang === 'en' ? '/en' : ''}/about/`;
   return layout({
+    lang,
     pageTitleZh: `${post.title.zh} — key10000`,
     pageTitleEn: `${post.title.en} — key10000`,
     descZh: post.summary.zh,
     descEn: post.summary.en,
-    canonicalPath: post.url,
+    canonicalPath: pathName,
+    altPath,
     bodyClass: 'page-post',
+    ogType: 'article',
+    extraHead: `<meta property="article:published_time" content="${post.date}">
+<meta property="article:author" content="${aboutUrl}">
+<meta property="article:section" content="Notes">`,
+    jsonLd: jsonLdScript({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: post.title[lang],
+      alternativeHeadline: post.title[lang === 'en' ? 'zh' : 'en'],
+      description: post.summary[lang],
+      url: site.url + encodeURI(pathName),
+      mainEntityOfPage: { '@type': 'WebPage', '@id': site.url + encodeURI(pathName) },
+      datePublished: post.date,
+      dateModified: post.date,
+      inLanguage: lang === 'en' ? 'en' : 'zh-CN',
+      author: { '@type': 'Person', name: site.name, url: aboutUrl },
+      publisher: { '@type': 'Person', name: site.name, url: aboutUrl },
+      image: `${site.url}/images/og.png`,
+      isPartOf: { '@id': `${site.url}/#website` },
+    }),
     content,
   });
 }
@@ -405,24 +588,31 @@ function notFoundPage() {
     descEn: '404 — page not found.',
     canonicalPath: '/404.html',
     bodyClass: 'page-404',
+    robots: 'noindex,follow',
     content,
   });
 }
 
 function sitemap(sorted) {
-  const urls = [
-    { loc: '/', lastmod: sorted[0]?.date.slice(0, 10) },
-    { loc: '/archives/', lastmod: sorted[0]?.date.slice(0, 10) },
-    { loc: '/about/', lastmod: sorted[0]?.date.slice(0, 10) },
-    ...sorted.map((p) => ({ loc: p.url, lastmod: p.date.slice(0, 10) })),
+  const today = new Date().toISOString().slice(0, 10);
+  const pairs = [
+    { zh: '/', en: '/en/', lastmod: today },
+    { zh: '/archives/', en: '/en/archives/', lastmod: today },
+    { zh: '/about/', en: '/en/about/', lastmod: today },
+    ...sorted.map((p) => ({ zh: p.url, en: postUrl(p, 'en'), lastmod: p.date.slice(0, 10) })),
   ];
+  const alternates = (pair) => `    <xhtml:link rel="alternate" hreflang="zh-CN" href="${esc(site.url + encodeURI(pair.zh))}"/>
+    <xhtml:link rel="alternate" hreflang="en" href="${esc(site.url + encodeURI(pair.en))}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(site.url + encodeURI(pair.zh))}"/>`;
+  const entry = (loc, pair) => `  <url>
+    <loc>${esc(site.url + encodeURI(loc))}</loc>
+    <lastmod>${pair.lastmod}</lastmod>
+${alternates(pair)}
+  </url>`;
+  const urls = pairs.flatMap((pair) => [entry(pair.zh, pair), entry(pair.en, pair)]).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls
-  .map(
-    (u) => `  <url><loc>${esc(site.url + encodeURI(u.loc))}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`
-  )
-  .join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls}
 </urlset>
 `;
 }
@@ -444,12 +634,18 @@ for (const p of sorted) {
   }
 }
 
-write('index.html', homePage());
-write('archives/index.html', archivesPage());
-write('about/index.html', aboutPage());
-sorted.forEach((p, i) => write(path.join(p.url, 'index.html'), postPage(p, i, sorted)));
+for (const lang of ['zh', 'en']) {
+  const prefix = lang === 'en' ? 'en/' : '';
+  write(`${prefix}index.html`, homePage(lang));
+  write(`${prefix}archives/index.html`, archivesPage(lang));
+  write(`${prefix}about/index.html`, aboutPage(lang));
+  sorted.forEach((p, i) =>
+    write(path.join(postUrl(p, lang), 'index.html'), postPage(p, lang, i, sorted))
+  );
+}
 write('404.html', notFoundPage());
 write('sitemap.xml', sitemap(sorted));
+write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
 write('.nojekyll', '');
 
 console.log('Done.');
